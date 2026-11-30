@@ -1,8 +1,10 @@
-const CACHE_NAME = "zen-cruise-v13";
+const CACHE_NAME = "zen-cruise-v14";
 
 const APP_FILES = [
   "/",
   "/play",
+  "/language.js",
+  "/play/language.js",
   "/manifest.json",
   "/icons/icon-192.png",
   "/icons/icon-512.png",

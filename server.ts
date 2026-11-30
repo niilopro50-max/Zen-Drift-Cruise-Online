@@ -117,6 +117,16 @@ const PWA_ASSETS = {
     contentType: "application/javascript; charset=utf-8",
     cacheControl: "no-cache",
   },
+  "/language.js": {
+    body: readFileSync(new URL("./game/language.js", import.meta.url), "utf8"),
+    contentType: "application/javascript; charset=utf-8",
+    cacheControl: "no-cache",
+  },
+  "/play/language.js": {
+    body: readFileSync(new URL("./game/language.js", import.meta.url), "utf8"),
+    contentType: "application/javascript; charset=utf-8",
+    cacheControl: "no-cache",
+  },
   "/icons/icon-192.png": {
     body: readFileSync(new URL("./icons/icon-192.png", import.meta.url)),
     contentType: "image/png",
