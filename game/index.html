@@ -281,6 +281,8 @@
     transition: transform 0.2s, filter 0.2s;
   }
   .ov-btn:hover { transform: translateY(-2px); filter: brightness(1.12); }
+  #account-manual-cloud-save:disabled { opacity: .58; cursor: not-allowed; filter: saturate(.65); box-shadow: none; }
+  #account-manual-cloud-save:disabled:hover { transform: none; filter: saturate(.65); }
   .menu-nav {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -4702,6 +4704,8 @@ body {
       </div>
       <div id="account-signed-in" hidden>
         <div class="account-user-card"><span class="account-online-dot"></span><div><small>SIGNED IN AS</small><strong id="account-user-email"></strong></div></div>
+        <button id="account-manual-cloud-save" class="ov-btn" type="button" style="width:100%;margin:0 0 8px">SAVE PROGRESS TO CLOUD</button>
+        <p id="account-manual-cloud-save-hint" class="account-recovery-help" aria-live="polite">Save your current garage and records to your account.</p>
         <button id="account-sign-out" class="menu-back" type="button">SIGN OUT</button>
       </div>
       <div id="account-reset-panel" hidden>
@@ -6179,6 +6183,9 @@ let cloudSaveTimer = 0;
 let cloudSaveRetryTimer = 0;
 let cloudSaveRetryDelay = 3000;
 let cloudSavePending = false;
+const MANUAL_CLOUD_SAVE_COOLDOWN_MS = 5 * 60 * 1000;
+const MANUAL_CLOUD_SAVE_KEY = 'zen-drift-manual-cloud-save-at';
+let manualCloudSaveInFlight = false;
 
 function hasLeaderboardOptIn() {
   try {
@@ -6426,6 +6433,7 @@ function renderCloudAccount(user) {
   const subtitle = document.getElementById('account-button-subtitle');
   title.textContent = user ? 'ACCOUNT • SIGNED IN' : 'SIGN IN TO SAVE PROGRESS';
   subtitle.textContent = user ? (user.email || 'Cloud save is active') : 'Sync your garage and race bests across devices';
+  updateManualCloudSaveButton();
   if (!configured) {
     setCloudAccountMessage('Online accounts are not configured yet. Your progress still saves on this device.', '');
     setCloudSyncStatus('local', 'Local save only');
@@ -6442,6 +6450,70 @@ function renderCloudAccount(user) {
     setCloudSyncStatus('local', 'Saved on this device');
   }
 }
+
+function manualCloudSaveTimestamp(user = cloudAccountUser) {
+  if (!user) return 0;
+  try {
+    const value = Number(localStorage.getItem(`${MANUAL_CLOUD_SAVE_KEY}:${user.id}`));
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  } catch (_) { return 0; }
+}
+
+function updateManualCloudSaveButton() {
+  const button = document.getElementById('account-manual-cloud-save');
+  const hint = document.getElementById('account-manual-cloud-save-hint');
+  if (!button || !hint) return;
+  const user = cloudAccountUser;
+  const remainingMs = Math.max(0, manualCloudSaveTimestamp(user) + MANUAL_CLOUD_SAVE_COOLDOWN_MS - Date.now());
+  const remainingSeconds = Math.ceil(remainingMs / 1000);
+  const minutes = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+  const seconds = String(remainingSeconds % 60).padStart(2, '0');
+  button.disabled = !cloudClient || !user || !navigator.onLine || manualCloudSaveInFlight || remainingMs > 0;
+  if (manualCloudSaveInFlight) {
+    button.textContent = 'SAVING TO CLOUD…';
+    hint.textContent = 'Your latest progress is being saved to your account.';
+  } else if (remainingMs > 0) {
+    button.textContent = `SAVE AGAIN IN ${minutes}:${seconds}`;
+    hint.textContent = 'Manual cloud saves are available once every 5 minutes.';
+  } else if (!user) {
+    button.textContent = 'SIGN IN TO SAVE';
+    hint.textContent = 'Sign in to save your progress to the cloud.';
+  } else if (!navigator.onLine) {
+    button.textContent = 'SAVE PROGRESS TO CLOUD';
+    hint.textContent = 'You are offline. Your local progress is safe; reconnect to save it.';
+  } else {
+    button.textContent = 'SAVE PROGRESS TO CLOUD';
+    hint.textContent = 'Save your current garage and records to your account. Available every 5 minutes.';
+  }
+}
+
+document.getElementById('account-manual-cloud-save').addEventListener('click', async () => {
+  const user = cloudAccountUser;
+  if (!cloudClient || !user || !navigator.onLine || manualCloudSaveInFlight) return;
+  if (manualCloudSaveTimestamp(user) + MANUAL_CLOUD_SAVE_COOLDOWN_MS > Date.now()) {
+    updateManualCloudSaveButton();
+    return;
+  }
+  manualCloudSaveInFlight = true;
+  try { localStorage.setItem(`${MANUAL_CLOUD_SAVE_KEY}:${user.id}`, String(Date.now())); } catch (_) {}
+  clearTimeout(cloudSaveTimer);
+  updateManualCloudSaveButton();
+  try {
+    await syncCloudProgress(user);
+    setCloudAccountMessage('Progress saved to the cloud. You can save again in 5 minutes.', 'good');
+  } catch (error) {
+    console.error('Manual cloud save failed:', error);
+    setCloudSyncStatus(navigator.onLine ? 'error' : 'offline', navigator.onLine ? 'Not synced • local save is safe' : 'Offline • changes stay on this device', navigator.onLine ? 'error' : 'warn');
+    setCloudAccountMessage('Could not save to the cloud right now. Your local progress is safe; try again when the timer ends.', 'error');
+  } finally {
+    manualCloudSaveInFlight = false;
+    updateManualCloudSaveButton();
+  }
+});
+setInterval(updateManualCloudSaveButton, 1000);
+window.addEventListener('storage', (event) => {
+  if (event.key?.startsWith(`${MANUAL_CLOUD_SAVE_KEY}:`)) updateManualCloudSaveButton();
+});
 
 function applyCloudProgress(progress = {}) {
   endlessPlayByDevice = mergeEndlessPlayMaps(endlessPlayByDevice, progress.endlessPlayByDevice);
