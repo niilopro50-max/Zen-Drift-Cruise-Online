@@ -4956,7 +4956,9 @@ window.addEventListener('keydown', (e) => {
   }
   if (!gameStarted || gamePaused) return;
 
-  if (autoDriveEnabled && Object.keys(keyBindings).some((action) => isDrivingBinding(action, e.code))) {
+  const isDrivingKey = Object.keys(keyBindings).some((action) => isDrivingBinding(action, e.code));
+  if (isDrivingKey) e.preventDefault();
+  if (autoDriveEnabled && isDrivingKey) {
     setAutoDrive(false);
   }
 
@@ -5092,7 +5094,7 @@ function onDeviceOrientation(event) {
   const fullSteerAngle = 25;
   const magnitude = Math.max(0, (Math.abs(delta) - deadZone) / (fullSteerAngle - deadZone));
   const targetInput = Math.sign(delta) * Math.min(1, magnitude);
-  tiltSteeringInput += (targetInput - tiltSteeringInput) * 0.16;
+  tiltSteeringInput += (targetInput - tiltSteeringInput) * 0.20;
   if (Math.abs(tiltSteeringInput) < 0.035) tiltSteeringInput = 0;
 
   if (!gameStarted || gamePaused) tiltSteeringInput = 0;
@@ -8348,8 +8350,8 @@ function loop(frameTime) {
     mudGain.gain.setTargetAtTime(targetMudGain, audioCtx.currentTime, 0.08);
   }
 
-  const steerLimit = mobileDrivingMode ? 0.036 : 0.048;
-  const steerSmooth = mobileDrivingMode ? 0.055 : 0.095;
+  const steerLimit = mobileDrivingMode ? 0.038 : 0.052;
+  const steerSmooth = mobileDrivingMode ? 0.07 : 0.12;
   const autoSteerLimit = mobileDrivingMode ? 0.12 : 0.10;
 
   const buttonSteerInput = keys.left === keys.right ? 0 : (keys.left ? -1 : 1);
@@ -8358,7 +8360,7 @@ function loop(frameTime) {
     : buttonSteerInput;
   const tiltSteerGain = mobileDrivingMode && mobileSteeringMode === 'tilt' ? 1.2 : 1;
   let targetSteer = manualSteerInput * steerLimit * tiltSteerGain;
-  const activeSteerSmooth = autoDriveEnabled ? (mobileDrivingMode ? 0.15 : 0.18) : steerSmooth;
+  const activeSteerSmooth = autoDriveEnabled ? (mobileDrivingMode ? 0.17 : 0.20) : steerSmooth;
   let autoThrottle = false;
   let autoBrake = false;
   let autoDriftStrength = 0;
