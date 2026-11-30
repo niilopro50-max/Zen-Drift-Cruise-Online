@@ -5092,7 +5092,7 @@ function onDeviceOrientation(event) {
   const fullSteerAngle = 25;
   const magnitude = Math.max(0, (Math.abs(delta) - deadZone) / (fullSteerAngle - deadZone));
   const targetInput = Math.sign(delta) * Math.min(1, magnitude);
-  tiltSteeringInput += (targetInput - tiltSteeringInput) * 0.24;
+  tiltSteeringInput += (targetInput - tiltSteeringInput) * 0.16;
   if (Math.abs(tiltSteeringInput) < 0.035) tiltSteeringInput = 0;
 
   if (!gameStarted || gamePaused) tiltSteeringInput = 0;
@@ -8348,8 +8348,8 @@ function loop(frameTime) {
     mudGain.gain.setTargetAtTime(targetMudGain, audioCtx.currentTime, 0.08);
   }
 
-  const steerLimit = mobileDrivingMode ? 0.038 : 0.052;
-  const steerSmooth = mobileDrivingMode ? 0.075 : 0.14;
+  const steerLimit = mobileDrivingMode ? 0.036 : 0.048;
+  const steerSmooth = mobileDrivingMode ? 0.055 : 0.095;
   const autoSteerLimit = mobileDrivingMode ? 0.12 : 0.10;
 
   const buttonSteerInput = keys.left === keys.right ? 0 : (keys.left ? -1 : 1);
@@ -8358,7 +8358,7 @@ function loop(frameTime) {
     : buttonSteerInput;
   const tiltSteerGain = mobileDrivingMode && mobileSteeringMode === 'tilt' ? 1.2 : 1;
   let targetSteer = manualSteerInput * steerLimit * tiltSteerGain;
-  const activeSteerSmooth = autoDriveEnabled ? (mobileDrivingMode ? 0.18 : 0.22) : steerSmooth;
+  const activeSteerSmooth = autoDriveEnabled ? (mobileDrivingMode ? 0.15 : 0.18) : steerSmooth;
   let autoThrottle = false;
   let autoBrake = false;
   let autoDriftStrength = 0;
@@ -8464,7 +8464,7 @@ function loop(frameTime) {
     targetSpeed *= Math.max(0.32, 1 - Math.max(0, roadPosition - 0.08) * 1.2);
     targetSpeed *= Math.max(0.42, 1 - Math.max(0, predictedRoadPosition - 0.12) * 1.1);
 
-    if (isCarInMud) targetSpeed *= 0.72;
+    if (isCarInMud) targetSpeed *= 0.73;
 
     autoThrottle = car.speed < targetSpeed - 0.18;
     autoBrake = car.speed > targetSpeed + 0.35;
@@ -8473,7 +8473,7 @@ function loop(frameTime) {
   const steerBlend = 1 - Math.pow(1 - activeSteerSmooth, frameScale);
   car.steer += (targetSteer - car.steer) * steerBlend;
 
-  const baseAccel = car.accel * (1 - mudDepth * 0.35) * (CAR_TUNING[selectedCarType] || CAR_TUNING.drift).acceleration;
+  const baseAccel = car.accel * (1 - mudDepth * 0.335) * (CAR_TUNING[selectedCarType] || CAR_TUNING.drift).acceleration;
   const accel = autoDriveEnabled
     ? (autoThrottle ? baseAccel : (autoBrake ? -baseAccel * 0.55 : 0))
     : (keys.up ? baseAccel : (keys.down ? -baseAccel * 0.55 : 0));
@@ -8503,12 +8503,12 @@ function loop(frameTime) {
   car.vy = (fwdY * forwardVel * frameFriction) + (rightY * lateralVel * frameGrip);
 
   if (isCarInMud) {
-    const mudDrag = Math.pow(0.994 - (mudDepth * 0.004), frameScale);
+    const mudDrag = Math.pow(0.9945 - (mudDepth * 0.0038), frameScale);
     car.vx *= mudDrag;
     car.vy *= mudDrag;
     car.speed = Math.sqrt(car.vx * car.vx + car.vy * car.vy);
 
-    const maxMudSpeed = car.maxSpeed * (1 - mudDepth * 0.30);
+    const maxMudSpeed = car.maxSpeed * (1 - mudDepth * 0.285);
     if (car.speed > maxMudSpeed) {
       const scale = maxMudSpeed / car.speed;
       car.vx *= scale;
