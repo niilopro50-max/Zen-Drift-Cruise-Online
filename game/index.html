@@ -5213,6 +5213,9 @@ let touchControlSize = getStoredTouchControlSize();
 function applyTouchControlSize(refreshBase = false) {
   const buttons = ['touch-left', 'touch-right', 'touch-brake', 'touch-accelerate']
     .map((id) => document.getElementById(id)).filter(Boolean);
+  const landscape = window.matchMedia('(orientation: landscape)').matches;
+  const maxButtonWidth = Math.max(56, window.innerWidth * (landscape ? 0.22 : 0.25));
+  const maxButtonHeight = Math.max(56, window.innerHeight * (landscape ? 0.34 : 0.24));
   for (const button of buttons) {
     if (refreshBase || !button.dataset.baseControlWidth) {
       button.style.removeProperty('width');
@@ -5221,8 +5224,10 @@ function applyTouchControlSize(refreshBase = false) {
       button.dataset.baseControlWidth = parseFloat(style.width) || 72;
       button.dataset.baseControlHeight = parseFloat(style.height) || 90;
     }
-    button.style.width = `${Math.round(Number(button.dataset.baseControlWidth) * touchControlSize / 100)}px`;
-    button.style.height = `${Math.round(Number(button.dataset.baseControlHeight) * touchControlSize / 100)}px`;
+    const width = Math.min(Number(button.dataset.baseControlWidth) * touchControlSize / 100, maxButtonWidth);
+    const height = Math.min(Number(button.dataset.baseControlHeight) * touchControlSize / 100, maxButtonHeight);
+    button.style.width = `${Math.round(width)}px`;
+    button.style.height = `${Math.round(height)}px`;
   }
   ['settings-touch-size', 'touch-control-size'].forEach((id) => {
     const input = document.getElementById(id);
@@ -6196,8 +6201,9 @@ let cloudSaveRetryTimer = 0;
 let cloudSaveRetryDelay = 3000;
 let cloudSavePending = false;
 const MANUAL_CLOUD_SAVE_COOLDOWN_MS = 5 * 60 * 1000;
-const MANUAL_CLOUD_SAVE_KEY = 'zen-drift-manual-cloud-save-at';
 let manualCloudSaveInFlight = false;
+let cloudManualSavedAt = 0;
+let cloudManualSavedForUser = '';
 
 function hasLeaderboardOptIn() {
   try {
@@ -6465,10 +6471,7 @@ function renderCloudAccount(user) {
 
 function manualCloudSaveTimestamp(user = cloudAccountUser) {
   if (!user) return 0;
-  try {
-    const value = Number(localStorage.getItem(`${MANUAL_CLOUD_SAVE_KEY}:${user.id}`));
-    return Number.isFinite(value) && value > 0 ? value : 0;
-  } catch (_) { return 0; }
+  return cloudManualSavedForUser === user.id ? cloudManualSavedAt : 0;
 }
 
 function updateManualCloudSaveButton() {
@@ -6507,11 +6510,10 @@ document.getElementById('account-manual-cloud-save').addEventListener('click', a
     return;
   }
   manualCloudSaveInFlight = true;
-  try { localStorage.setItem(`${MANUAL_CLOUD_SAVE_KEY}:${user.id}`, String(Date.now())); } catch (_) {}
   clearTimeout(cloudSaveTimer);
   updateManualCloudSaveButton();
   try {
-    await syncCloudProgress(user);
+    await syncCloudProgress(user, { manualSave: true });
     setCloudAccountMessage('Progress saved to the cloud. You can save again in 5 minutes.', 'good');
   } catch (error) {
     console.error('Manual cloud save failed:', error);
@@ -6523,10 +6525,6 @@ document.getElementById('account-manual-cloud-save').addEventListener('click', a
   }
 });
 setInterval(updateManualCloudSaveButton, 1000);
-window.addEventListener('storage', (event) => {
-  if (event.key?.startsWith(`${MANUAL_CLOUD_SAVE_KEY}:`)) updateManualCloudSaveButton();
-});
-
 function applyCloudProgress(progress = {}) {
   endlessPlayByDevice = mergeEndlessPlayMaps(endlessPlayByDevice, progress.endlessPlayByDevice);
   persistEndlessPlayMap();
@@ -6575,7 +6573,7 @@ function applyCloudProgress(progress = {}) {
   updateTimeAttackHUD(true);
 }
 
-async function syncCloudProgress(user = cloudAccountUser) {
+async function syncCloudProgress(user = cloudAccountUser, { manualSave = false } = {}) {
   if (!cloudClient || !user) return;
   if (!navigator.onLine) {
     setCloudSyncStatus('offline', 'Offline • changes stay on this device', 'warn');
@@ -6586,8 +6584,15 @@ async function syncCloudProgress(user = cloudAccountUser) {
   const localAtStart = getLocalCloudProgress();
   const selectionRevisionAtStart = garageSelectionRevision;
   const paintRevisionAtStart = garagePaintRevision;
-  const { data, error } = await cloudClient.from('game_saves').select('progress').maybeSingle();
+  let { data, error } = await cloudClient.from('game_saves').select('progress,manual_saved_at').maybeSingle();
+  if (error && /manual_saved_at|column .* does not exist/i.test(String(error.message || error))) {
+    // Keep regular cloud sync working until the additive cooldown migration is run.
+    ({ data, error } = await cloudClient.from('game_saves').select('progress').maybeSingle());
+  }
   if (error) throw error;
+  cloudManualSavedForUser = user.id;
+  cloudManualSavedAt = data?.manual_saved_at ? Date.parse(data.manual_saved_at) || 0 : 0;
+  updateManualCloudSaveButton();
   const local = getLocalCloudProgress();
   const remote = data?.progress && typeof data.progress === 'object' ? data.progress : null;
   const merged = remote ? { ...localAtStart, ...remote } : { ...localAtStart };
@@ -6637,12 +6642,19 @@ async function syncCloudProgress(user = cloudAccountUser) {
     merged.timeAttackGhost = remote.timeAttackGhost || null;
   }
   if (remote) applyCloudProgress(merged);
-  const { error: saveError } = await cloudClient.from('game_saves').upsert({
-    user_id: user.id,
-    progress: merged,
-    updated_at: new Date().toISOString(),
-  }, { onConflict: 'user_id' });
-  if (saveError) throw saveError;
+  if (manualSave) {
+    const { data: savedAt, error: saveError } = await cloudClient.rpc('save_game_progress_manually', { p_progress: merged });
+    if (saveError) throw saveError;
+    cloudManualSavedAt = Date.parse(savedAt) || Date.now();
+    cloudManualSavedForUser = user.id;
+  } else {
+    const { error: saveError } = await cloudClient.from('game_saves').upsert({
+      user_id: user.id,
+      progress: merged,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id' });
+    if (saveError) throw saveError;
+  }
   if (hasLeaderboardOptIn() && Number(merged.bestTimeAttackMs) > 0) {
     try { await submitLeaderboardTime(user, merged.bestTimeAttackMs, merged.driverName || playerName); }
     catch (error) { console.error('Leaderboard sync failed:', error); }
@@ -6973,6 +6985,10 @@ let preparedCanopyFilterKey = '';
 const roadNodes = [];
 let roadPath = new Path2D();
 let roadPathNeedsRebuild = true;
+let roadPathCenterBucket = -1;
+const ROAD_RENDER_WINDOW_BEHIND = 90;
+const ROAD_RENDER_WINDOW_AHEAD = 125;
+const ROAD_RENDER_REBUILD_BUCKET = 24;
 const ROAD_NODE_DIST = 44;
 const ROAD_HALF_WIDTH = 150;
 let curveMultiplier = 1.7;
@@ -8718,13 +8734,18 @@ function loop(frameTime) {
     (isSunsetActive
       ? (isRainActive ? '#120b12' : '#140c14')
       : (isRainActive ? '#050c09' : '#040907'));
-  if (roadPathNeedsRebuild) {
+  const nextRoadPathBucket = Math.floor(lastClosestNode / ROAD_RENDER_REBUILD_BUCKET);
+  if (roadPathNeedsRebuild || nextRoadPathBucket !== roadPathCenterBucket) {
     roadPath = new Path2D();
-    roadNodes.forEach((node, i) => {
-      if (i === 0) roadPath.moveTo(node.x, node.y);
+    const roadPathStart = Math.max(0, lastClosestNode - ROAD_RENDER_WINDOW_BEHIND);
+    const roadPathEnd = Math.min(roadNodes.length - 1, lastClosestNode + ROAD_RENDER_WINDOW_AHEAD);
+    for (let i = roadPathStart; i <= roadPathEnd; i++) {
+      const node = roadNodes[i];
+      if (i === roadPathStart) roadPath.moveTo(node.x, node.y);
       else roadPath.lineTo(node.x, node.y);
-    });
+    }
     roadPathNeedsRebuild = false;
+    roadPathCenterBucket = nextRoadPathBucket;
   }
   ctx.stroke(roadPath);
 
@@ -9549,6 +9570,11 @@ function loop(frameTime) {
   ctx.beginPath();
   ctx.moveTo(20, -2.2);
   ctx.lineTo(27, -1.2);
+  // Subtle body reflections add depth without extra textures or assets.
+  ctx.moveTo(19, -5.4);
+  ctx.quadraticCurveTo(7, -8.6, -8, -7.2);
+  ctx.moveTo(13, 5.3);
+  ctx.quadraticCurveTo(4, 7.2, -6, 6.2);
   ctx.moveTo(-7, -sideWidth + 1);
   ctx.lineTo(7, -sideWidth + 1);
   ctx.moveTo(-7, sideWidth - 1);

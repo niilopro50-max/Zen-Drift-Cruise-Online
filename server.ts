@@ -378,6 +378,18 @@ export function startHttpServer(): Promise<{ server: http.Server; port: number }
       return;
     }
 
+    if (req.method === "GET" && url.pathname === "/api/version") {
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      res.end(JSON.stringify({
+        app: "Zen Drift Cruise",
+        build: process.env.RENDER_GIT_COMMIT || process.env.GIT_COMMIT || "local",
+      }));
+      return;
+    }
+
     if (req.method === "GET" && (url.pathname === "/play" || url.pathname === "/play/")) {
       res.writeHead(200, {
         "Content-Type": "text/html; charset=utf-8",
