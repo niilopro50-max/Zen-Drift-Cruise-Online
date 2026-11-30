@@ -4362,6 +4362,27 @@ body {
 #menu-settings-page > .steering-setting-card { margin-top: 14px !important; }
 #menu-settings-page > .menu-back { margin-top: 18px !important; }
 
+/* Give the main actions a lighter footprint and make Game Modes the focal button. */
+#menu-home #menu-garage,
+#menu-home #menu-leaderboard,
+#menu-home #menu-settings {
+  min-height: clamp(46px, 5.8vh, 60px) !important;
+  padding: 8px 16px !important;
+  font-size: clamp(15px, 1.8vw, 23px) !important;
+}
+#menu-home #menu-modes {
+  font-size: clamp(22px, 2.8vw, 34px) !important;
+}
+@media (max-width: 700px) {
+  #menu-home #menu-garage,
+  #menu-home #menu-leaderboard,
+  #menu-home #menu-settings {
+    min-height: 46px !important;
+    font-size: 15px !important;
+  }
+  #menu-home #menu-modes { font-size: 22px !important; }
+}
+
 </style>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#ea580c">
