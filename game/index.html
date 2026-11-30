@@ -4855,6 +4855,12 @@ function renderKeyBindings() {
     button.setAttribute('aria-pressed', String(pendingKeyBindingAction === button.dataset.rebind));
   });
 }
+function beginKeyRemap(action) {
+  if (!Object.prototype.hasOwnProperty.call(keyBindings, action)) return;
+  pendingKeyBindingAction = action;
+  renderKeyBindings();
+  document.querySelector(`[data-rebind="${action}"]`)?.focus();
+}
 function captureKeyBinding(event) {
   if (!pendingKeyBindingAction) return false;
   event.preventDefault();
@@ -6148,14 +6154,19 @@ async function loadLeaderboard() {
     const isEndless = currentLeaderboardMode === 'endless';
     // Recover an existing local/cloud best when the player opens the board.
     // This still requires sign-in and the player's share setting.
-    if (!isEndless && cloudAccountUser && hasLeaderboardOptIn()) {
-      const best = getTimeAttackBest();
-      if (best !== null) {
-        try { await submitLeaderboardTime(cloudAccountUser, best, playerName); }
-        catch (submitError) {
-          console.error('Leaderboard recovery submission failed:', submitError);
-          status.textContent = `Could not submit your saved record: ${getLeaderboardErrorText(submitError)}`;
+    if (cloudAccountUser && hasLeaderboardOptIn()) {
+      try {
+        if (isEndless) {
+          // Re-send the locally saved total when opening the tab. This recovers
+          // records after an offline session or a missed cloud-save attempt.
+          await submitEndlessPlayTime(cloudAccountUser, totalEndlessPlayMs(), playerName);
+        } else {
+          const best = getTimeAttackBest();
+          if (best !== null) await submitLeaderboardTime(cloudAccountUser, best, playerName);
         }
+      } catch (submitError) {
+        console.error('Leaderboard recovery submission failed:', submitError);
+        status.textContent = `Could not submit your saved record: ${getLeaderboardErrorText(submitError)}`;
       }
     }
     const table = isEndless ? ENDLESS_LEADERBOARD_TABLE : LEADERBOARD_TABLE;
@@ -6170,7 +6181,13 @@ async function loadLeaderboard() {
       const empty = document.createElement('p');
       empty.className = 'leaderboard-message';
       empty.textContent = isEndless
-        ? 'No shared Endless playtime yet. Sign in, enable sharing in Settings, and play Endless.'
+        ? !cloudAccountUser
+          ? 'Sign in, enable leaderboard sharing in Settings, and play Endless to publish your total time.'
+          : !hasLeaderboardOptIn()
+            ? 'Your Endless time is private. Enable leaderboard sharing in Settings to publish it.'
+            : totalEndlessPlayMs() < 1
+              ? 'No Endless playtime is saved on this device yet. Play Endless to add your time.'
+              : 'No shared Endless records yet. Refresh to publish your saved total.'
         : !cloudAccountUser
           ? 'No shared times yet. Sign in, enable sharing in Settings, then finish a Time Attack race.'
           : !hasLeaderboardOptIn()
@@ -6203,9 +6220,9 @@ async function loadLeaderboard() {
     rows.replaceChildren();
     const unavailable = document.createElement('p');
     unavailable.className = 'leaderboard-message';
-    unavailable.textContent = 'The leaderboard database needs its one-time setup. See supabase/leaderboard.sql.';
+    unavailable.textContent = 'The online leaderboard could not load. Check your connection and try again.';
     rows.append(unavailable);
-    status.textContent = 'Your local and cloud game saves are unaffected.';
+    status.textContent = getLeaderboardErrorText(error);
   }
 }
 
