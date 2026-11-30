@@ -4656,7 +4656,7 @@ body {
       </div>
       <div class="steering-setting-card game-settings-card leaderboard-consent-card">
         <div class="steering-setting-title">ONLINE LEADERBOARD</div>
-        <label class="game-setting-toggle"><span><b>Share my leaderboard scores</b><small>On by default. Your driver name, fastest Time Attack time and Endless playtime are public. Turn it off to keep them private.</small></span><input id="leaderboard-opt-in" type="checkbox"></label>
+          <label class="game-setting-toggle"><span><b>Share my leaderboard scores</b><small>On by default. Your driver name, fastest Time Attack time and best finished Endless run are public. Turn it off to keep them private.</small></span><input id="leaderboard-opt-in" type="checkbox"></label>
         <p id="leaderboard-opt-status" class="game-setting-help" aria-live="polite">On by default. Sign in to publish a score.</p>
       </div>
       <button class="menu-back" data-menu-back type="button">← BACK TO MENU</button>
@@ -4724,6 +4724,18 @@ body {
       <div class="ov-sub">Your game is paused. The race clock stops too.</div>
       <button class="ov-btn" id="resume-btn" type="button">▶ &nbsp; RESUME</button>
       <button class="menu-back" id="pause-home-btn" type="button">⌂ &nbsp; BACK TO HOME</button>
+    </section>
+
+    <section id="menu-endless-results-page" class="ov-page" hidden>
+      <div class="menu-eyebrow">ENDLESS TOUGE</div>
+      <div class="ov-title">RUN <span>FINISHED</span></div>
+      <p class="ov-page-copy">Your final time for this run:</p>
+      <div class="menu-mode-card">
+        FINAL RUN TIME
+        <div id="endless-result-time" style="font-size:34px;font-weight:900;margin-top:8px;">00:00.00</div>
+      </div>
+      <p id="endless-result-share-status" class="game-setting-help" aria-live="polite"></p>
+      <button class="menu-back" id="endless-result-home-btn" type="button">⌂ &nbsp; BACK TO HOME</button>
     </section>
 
     <section id="menu-time-attack-results-page" class="ov-page" hidden>
@@ -5258,6 +5270,7 @@ function showMenuPage(page) {
     'leaderboard-page',
     'account-page',
     'pause-page',
+    'endless-results-page',
     'time-attack-results-page'
   ].forEach((name) => {
     const element = document.getElementById('menu-' + name);
@@ -5300,6 +5313,16 @@ function togglePause() {
   clearDrivingKeys();
 
   if (gamePaused) {
+    const finishButton = document.getElementById('pause-home-btn');
+    const pauseCopy = document.querySelector('#menu-pause-page .ov-sub');
+    const isEndless = gameMode === 'endless';
+    finishButton.textContent = isEndless ? '🏁  FINISH RUN' : '⌂  BACK TO HOME';
+    finishButton.setAttribute('aria-label', isEndless ? 'Finish Endless run and save time' : 'Back to home');
+    if (pauseCopy) {
+      pauseCopy.textContent = isEndless
+        ? 'Finish your run to save its final time to the Endless leaderboard.'
+        : 'Your game is paused. The race clock stops too.';
+    }
     showMenuPage('pause-page');
     overlay.classList.remove('hide');
   } else {
@@ -5312,14 +5335,7 @@ function returnToHome() {
   const wasPlayingEndless = gameStarted && gameMode === 'endless';
   if (wasPlayingEndless) {
     persistEndlessPlayMap();
-    if (cloudAccountUser && hasLeaderboardOptIn()) {
-      scheduleCloudProgressSave();
-      submitEndlessPlayTime(cloudAccountUser, totalEndlessPlayMs(), playerName).catch((error) => {
-        console.error('Endless leaderboard submission failed:', error);
-        const status = document.getElementById('leaderboard-status');
-        if (status) status.textContent = `Could not publish Endless time: ${getLeaderboardErrorText(error)}`;
-      });
-    }
+    if (cloudAccountUser) scheduleCloudProgressSave();
   }
   gamePaused = false;
   gameStarted = false;
@@ -5332,6 +5348,45 @@ function returnToHome() {
   clearDrivingKeys();
   restartCar(false);
   showMenuPage('home');
+  overlay.classList.remove('hide');
+}
+
+function finishEndlessRun() {
+  if (!gameStarted || gameMode !== 'endless') return;
+
+  const now = Date.now();
+  const currentPauseMs = gamePaused && pausedAt !== null ? now - pausedAt : 0;
+  const runTimeMs = Math.max(0, now - startTime - totalPausedMs - currentPauseMs);
+  gameStarted = false;
+  gamePaused = true;
+  pausedAt = null;
+  syncRainAmbience();
+  stopThunderSound();
+  clearDrivingKeys();
+  setAutoDrive(false);
+  updateRaceStatus('', false);
+  persistEndlessPlayMap();
+  endlessBestRunMs = Math.max(endlessBestRunMs, runTimeMs);
+  persistEndlessBestRun();
+  if (cloudAccountUser) scheduleCloudProgressSave();
+
+  document.getElementById('endless-result-time').textContent = formatRaceTime(runTimeMs);
+  const shareStatus = document.getElementById('endless-result-share-status');
+  if (!cloudAccountUser) {
+    shareStatus.textContent = 'Run saved on this device. Sign in and enable leaderboard sharing to publish it.';
+  } else if (!hasLeaderboardOptIn()) {
+    shareStatus.textContent = 'Run saved on this device. Enable leaderboard sharing in Settings to publish it.';
+  } else {
+    shareStatus.textContent = 'Saving your finished run to the Endless leaderboard…';
+    submitEndlessPlayTime(cloudAccountUser, runTimeMs, playerName, endlessNeedsRunFormatMigration).then(() => {
+      shareStatus.textContent = 'Your run was submitted. The leaderboard keeps your longest finished run.';
+    }).catch((error) => {
+      console.error('Endless leaderboard submission failed:', error);
+      shareStatus.textContent = `Run saved on this device, but could not be published: ${getLeaderboardErrorText(error)}`;
+    });
+  }
+
+  showMenuPage('endless-results-page');
   overlay.classList.remove('hide');
 }
 
@@ -5607,7 +5662,11 @@ function startGame() {
 
 document.getElementById('pause-btn').addEventListener('click', togglePause);
 document.getElementById('resume-btn').addEventListener('click', togglePause);
-document.getElementById('pause-home-btn').addEventListener('click', returnToHome);
+document.getElementById('pause-home-btn').addEventListener('click', () => {
+  if (gameStarted && gameMode === 'endless') finishEndlessRun();
+  else returnToHome();
+});
+document.getElementById('endless-result-home-btn').addEventListener('click', returnToHome);
 
 document.getElementById('start-btn').addEventListener('click', startGame);
 document.getElementById('mode-endless').addEventListener('click', startGame);
@@ -5748,6 +5807,8 @@ if (!localPlayerId) {
 }
 
 const ENDLESS_PLAY_MAP_KEY = 'zen-drift-endless-play-by-device';
+const ENDLESS_BEST_RUN_KEY = 'zen-drift-endless-best-run-ms';
+const ENDLESS_RUN_FORMAT_KEY = 'zen-drift-endless-run-format-v1';
 let endlessPlayByDevice = {};
 try {
   const savedPlayMap = JSON.parse(localStorage.getItem(ENDLESS_PLAY_MAP_KEY) || '{}');
@@ -5765,6 +5826,16 @@ if (!Object.keys(endlessPlayByDevice).length) {
 }
 let endlessPlaySaveAt = 0;
 let endlessPlayCloudSaveAt = 0;
+let endlessBestRunMs = 0;
+let endlessNeedsRunFormatMigration = true;
+try {
+  endlessBestRunMs = Math.max(0, Math.floor(Number(localStorage.getItem(ENDLESS_BEST_RUN_KEY)) || 0));
+  endlessNeedsRunFormatMigration = localStorage.getItem(ENDLESS_RUN_FORMAT_KEY) !== '1';
+} catch (_) {}
+
+function persistEndlessBestRun() {
+  try { localStorage.setItem(ENDLESS_BEST_RUN_KEY, String(endlessBestRunMs)); } catch (_) {}
+}
 
 function totalEndlessPlayMs(playMap = endlessPlayByDevice) {
   return Object.values(playMap || {}).reduce((total, value) => total + Math.max(0, Number(value) || 0), 0);
@@ -5865,8 +5936,7 @@ playerNameInput.addEventListener('change', () => {
       if (bestTime !== null) submitLeaderboardTime(cloudAccountUser, bestTime, playerName).catch((error) => {
         console.error('Leaderboard name update failed:', error);
       });
-      const endlessPlayMs = totalEndlessPlayMs();
-      if (endlessPlayMs > 0) submitEndlessPlayTime(cloudAccountUser, endlessPlayMs, playerName).catch((error) => {
+      if (endlessBestRunMs > 0) submitEndlessPlayTime(cloudAccountUser, endlessBestRunMs, playerName, endlessNeedsRunFormatMigration).catch((error) => {
         console.error('Endless leaderboard name update failed:', error);
       });
     }
@@ -6144,7 +6214,7 @@ function setLeaderboardMode(mode) {
   const isEndless = currentLeaderboardMode === 'endless';
   document.getElementById('leaderboard-eyebrow').textContent = isEndless ? 'ENDLESS • WORLDWIDE' : 'TIME ATTACK • WORLDWIDE';
   document.getElementById('leaderboard-copy').textContent = isEndless
-    ? 'Longest total Endless playtime from shared account records.'
+    ? 'Longest finished single run from shared account records.'
     : 'Fastest shared Time Attack records.';
   document.getElementById('leaderboard-score-heading').textContent = isEndless ? 'PLAYED' : 'BEST TIME';
   document.querySelectorAll('[data-leaderboard-mode]').forEach((button) => {
@@ -6175,9 +6245,8 @@ async function loadLeaderboard() {
     if (cloudAccountUser && hasLeaderboardOptIn()) {
       try {
         if (isEndless) {
-          // Re-send the locally saved total when opening the tab. This recovers
-          // records after an offline session or a missed cloud-save attempt.
-          await submitEndlessPlayTime(cloudAccountUser, totalEndlessPlayMs(), playerName);
+          // Retry a locally saved finished run if its original upload failed.
+          if (endlessBestRunMs > 0) await submitEndlessPlayTime(cloudAccountUser, endlessBestRunMs, playerName, endlessNeedsRunFormatMigration);
         } else {
           const best = getTimeAttackBest();
           if (best !== null) await submitLeaderboardTime(cloudAccountUser, best, playerName);
@@ -6200,12 +6269,12 @@ async function loadLeaderboard() {
       empty.className = 'leaderboard-message';
       empty.textContent = isEndless
         ? !cloudAccountUser
-          ? 'Sign in, enable leaderboard sharing in Settings, and play Endless to publish your total time.'
+          ? 'Sign in, enable leaderboard sharing in Settings, then finish an Endless run to publish it.'
           : !hasLeaderboardOptIn()
             ? 'Your Endless time is private. Enable leaderboard sharing in Settings to publish it.'
-            : totalEndlessPlayMs() < 1
-              ? 'No Endless playtime is saved on this device yet. Play Endless to add your time.'
-              : 'No shared Endless records yet. Refresh to publish your saved total.'
+            : endlessBestRunMs < 1
+              ? 'No finished Endless run is saved on this device yet. Finish a run to add your time.'
+              : 'No shared Endless records yet. Refresh to publish your saved best run.'
         : !cloudAccountUser
           ? 'No shared times yet. Sign in, enable sharing in Settings, then finish a Time Attack race.'
           : !hasLeaderboardOptIn()
@@ -6268,11 +6337,23 @@ async function submitLeaderboardTime(user, timeMs, name = playerName) {
   if (status) status.textContent = 'Your best time has been shared on the leaderboard.';
 }
 
-async function submitEndlessPlayTime(user, playTimeMs, name = playerName) {
+async function submitEndlessPlayTime(user, playTimeMs, name = playerName, replaceLegacyTotal = false) {
   if (!cloudClient || !user || !hasLeaderboardOptIn()) return;
   const score = Math.floor(Number(playTimeMs));
   if (!Number.isFinite(score) || score < 1) return;
   const cleanName = cleanPlayerName(String(name || 'Driver')) || 'Driver';
+  if (replaceLegacyTotal) {
+    const { error } = await cloudClient.from(ENDLESS_LEADERBOARD_TABLE).upsert({
+      user_id: user.id,
+      driver_name: cleanName,
+      play_time_ms: score,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id' });
+    if (error) throw error;
+    endlessNeedsRunFormatMigration = false;
+    try { localStorage.setItem(ENDLESS_RUN_FORMAT_KEY, '1'); } catch (_) {}
+    return;
+  }
   const { data: current, error: readError } = await cloudClient.from(ENDLESS_LEADERBOARD_TABLE)
     .select('play_time_ms,driver_name').eq('user_id', user.id).maybeSingle();
   if (readError) throw readError;
@@ -6288,6 +6369,8 @@ async function submitEndlessPlayTime(user, playTimeMs, name = playerName) {
     updated_at: new Date().toISOString(),
   }, { onConflict: 'user_id' });
   if (error) throw error;
+  endlessNeedsRunFormatMigration = false;
+  try { localStorage.setItem(ENDLESS_RUN_FORMAT_KEY, '1'); } catch (_) {}
 }
 
 document.getElementById('leaderboard-opt-in')?.addEventListener('change', async (event) => {
@@ -6311,7 +6394,7 @@ document.getElementById('leaderboard-opt-in')?.addEventListener('change', async 
   const best = getTimeAttackBest();
   try {
     if (best !== null) await submitLeaderboardTime(cloudAccountUser, best, playerName);
-    await submitEndlessPlayTime(cloudAccountUser, totalEndlessPlayMs(), playerName);
+    if (endlessBestRunMs > 0) await submitEndlessPlayTime(cloudAccountUser, endlessBestRunMs, playerName, endlessNeedsRunFormatMigration);
   }
   catch (error) {
     console.error('Leaderboard submission failed:', error);
@@ -6480,8 +6563,8 @@ async function syncCloudProgress(user = cloudAccountUser) {
     try { await submitLeaderboardTime(user, merged.bestTimeAttackMs, merged.driverName || playerName); }
     catch (error) { console.error('Leaderboard sync failed:', error); }
   }
-  if (hasLeaderboardOptIn() && totalEndlessPlayMs(merged.endlessPlayByDevice) > 0) {
-    try { await submitEndlessPlayTime(user, totalEndlessPlayMs(merged.endlessPlayByDevice), merged.driverName || playerName); }
+  if (hasLeaderboardOptIn() && endlessBestRunMs > 0) {
+    try { await submitEndlessPlayTime(user, endlessBestRunMs, merged.driverName || playerName, endlessNeedsRunFormatMigration); }
     catch (error) { console.error('Endless leaderboard sync failed:', error); }
   }
   cloudSavePending = false;
@@ -6520,8 +6603,8 @@ function scheduleCloudProgressSave() {
         updated_at: new Date().toISOString(),
       }, { onConflict: 'user_id' });
       if (error) throw error;
-      if (hasLeaderboardOptIn()) {
-        await submitEndlessPlayTime(user, totalEndlessPlayMs(endlessPlayByDevice), progress.driverName || playerName);
+      if (hasLeaderboardOptIn() && endlessBestRunMs > 0) {
+        await submitEndlessPlayTime(user, endlessBestRunMs, progress.driverName || playerName, endlessNeedsRunFormatMigration);
       }
       cloudSavePending = false;
       cloudSaveRetryDelay = 3000;
