@@ -5312,7 +5312,14 @@ function returnToHome() {
   const wasPlayingEndless = gameStarted && gameMode === 'endless';
   if (wasPlayingEndless) {
     persistEndlessPlayMap();
-    if (cloudAccountUser && hasLeaderboardOptIn()) scheduleCloudProgressSave();
+    if (cloudAccountUser && hasLeaderboardOptIn()) {
+      scheduleCloudProgressSave();
+      submitEndlessPlayTime(cloudAccountUser, totalEndlessPlayMs(), playerName).catch((error) => {
+        console.error('Endless leaderboard submission failed:', error);
+        const status = document.getElementById('leaderboard-status');
+        if (status) status.textContent = `Could not publish Endless time: ${getLeaderboardErrorText(error)}`;
+      });
+    }
   }
   gamePaused = false;
   gameStarted = false;
@@ -5584,6 +5591,9 @@ function restartCurrentMode() {
 function startGame() {
   if (gameStarted) return;
   gameMode = 'endless';
+  startTime = Date.now();
+  totalPausedMs = 0;
+  pausedAt = null;
   timeAttackState = 'idle';
   updateRaceHUDMode();
   updateRaceStatus('', false);
@@ -7744,9 +7754,9 @@ setInterval(() => {
     : 0;
   const elapsed = gameMode === 'timeAttack'
     ? Math.floor(getRaceElapsedMs() / 1000)
-    : Math.floor(
+    : gameStarted ? Math.floor(
         (Date.now() - startTime - totalPausedMs - currentPauseMs) / 1000
-      );
+      ) : 0;
   const m = Math.floor(elapsed / 60);
   const sec = elapsed % 60;
   const timeEl = document.getElementById('hud-time');
