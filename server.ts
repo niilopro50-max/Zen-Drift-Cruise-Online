@@ -12,6 +12,10 @@ const GAME_HTML = readFileSync(new URL("./game/index.html", import.meta.url), "u
 const WEBSITE_HTML = readFileSync(new URL("./website/index.html", import.meta.url), "utf8");
 const DOWNLOAD_HTML = readFileSync(new URL("./website/download.html", import.meta.url), "utf8");
 const PRIVACY_HTML = readFileSync(new URL("./website/privacy.html", import.meta.url), "utf8");
+const STREAM_PREVIEW_HTML = readFileSync(new URL("./website/stream-preview.html", import.meta.url), "utf8");
+const STREAM_BACKGROUND_HTML = readFileSync(new URL("./website/stream-background.html", import.meta.url), "utf8");
+const STREAM_BANNERS_SVG = readFileSync(new URL("./website/stream-banners.svg", import.meta.url), "utf8");
+const KUMO_OVERLAY_HTML = readFileSync(new URL("./website/kumo-overlay.html", import.meta.url), "utf8");
 const ANALYTICS_CLIENT_JS = readFileSync(new URL("./website/analytics-client.js", import.meta.url), "utf8");
 
 function withWebsiteAnalytics(html: string, page: string) {
@@ -94,7 +98,6 @@ async function callAnalyticsRpc(name: "track_website_analytics" | "get_website_a
   const text = await response.text();
   return text ? JSON.parse(text) : null;
 }
-
 
 function getGameHtml() {
   const cloudConfig = process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY
@@ -370,7 +373,6 @@ export function startHttpServer(): Promise<{ server: http.Server; port: number }
       return;
     }
 
-
     const pwaAsset = req.method === "GET" ? PWA_ASSETS[url.pathname as keyof typeof PWA_ASSETS] : undefined;
     if (pwaAsset) {
       res.writeHead(200, {
@@ -406,6 +408,42 @@ export function startHttpServer(): Promise<{ server: http.Server; port: number }
         "Cache-Control": "no-cache",
       });
       res.end(withWebsiteAnalytics(getGameHtml(), "/play"));
+      return;
+    }
+
+    if (req.method === "GET" && (url.pathname === "/stream-preview" || url.pathname === "/stream-preview/")) {
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-cache",
+      });
+      res.end(STREAM_PREVIEW_HTML);
+      return;
+    }
+
+    if (req.method === "GET" && (url.pathname === "/stream-background" || url.pathname === "/stream-background/")) {
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-cache",
+      });
+      res.end(STREAM_BACKGROUND_HTML);
+      return;
+    }
+
+    if (req.method === "GET" && url.pathname === "/stream-banners.svg") {
+      res.writeHead(200, {
+        "Content-Type": "image/svg+xml; charset=utf-8",
+        "Cache-Control": "no-cache",
+      });
+      res.end(STREAM_BANNERS_SVG);
+      return;
+    }
+
+    if (req.method === "GET" && (url.pathname === "/kumo-overlay" || url.pathname === "/kumo-overlay/")) {
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-cache",
+      });
+      res.end(KUMO_OVERLAY_HTML);
       return;
     }
 

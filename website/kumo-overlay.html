@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kumo · Cámara virtual</title>
+<style>
+  * { box-sizing:border-box }
+  html,body { width:100%;height:100%;margin:0;overflow:hidden;background:#09090d }
+  body { font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% 76%,#281309 0, #101015 62%,#09090d 100%) }
+  .kumo { position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;overflow:hidden;border:1px solid #ffffff20;border-radius:24px;background:radial-gradient(ellipse at 50% 82%,#ff7b2330 0,transparent 64%),linear-gradient(155deg,#17161cdd,#111116e8);box-shadow:0 16px 42px #0007 }
+  .glow { position:absolute;bottom:-8%;width:54%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ff812d40 0,transparent 68%);filter:blur(5px);animation:glow 3s ease-in-out infinite }
+  .ring { position:absolute;bottom:-3%;width:48%;aspect-ratio:1;border:1px solid #ff9a5a55;border-radius:50%;box-shadow:0 0 30px #ff762633,inset 0 0 25px #ff76261c;animation:ring 5s linear infinite }
+  .fox {position:relative;z-index:1;flex:0 0 auto;height:110%;width:auto;max-width:92%;margin:0 0 -5% 0;scale:1.55;filter:drop-shadow(0 16px 26px #0009) saturate(1.08);animation:bob 2.8s ease-in-out infinite;transform-origin:50% 95%}
+  .speech {position:absolute;z-index:2;top:4%;left:25%;right:25%;min-height:58px;padding:12px 15px;border:1px solid #ffd6b477;border-radius:18px 18px 18px 5px;background:linear-gradient(145deg,#fffaf3,#ffe7d1);color:#29242a;font-size:clamp(18px,2.2vw,28px);font-weight:750;line-height:1.32;box-shadow:0 8px 28px #0006;animation:hello 7s ease-in-out infinite}
+  .speech:after {content:"";position:absolute;left:20px;bottom:-8px;width:16px;height:16px;background:#fff8ef;transform:rotate(45deg);border-radius:3px}
+  .tag {position:absolute;z-index:2;bottom:2.5%;color:#ffe0c6;text-transform:uppercase;letter-spacing:.18em;font-size:12px;font-weight:800;text-shadow:0 2px 10px #000}
+  @keyframes bob {0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
+  @keyframes ring {to{transform:rotate(360deg)}}
+  @keyframes glow {0%,100%{opacity:.6;transform:scale(.94)}50%{opacity:1;transform:scale(1.05)}}
+  @keyframes hello {0%,78%,100%{opacity:1;transform:translateY(0)}84%,92%{opacity:.75;transform:translateY(-3px)}}
+  @media(max-aspect-ratio:1/1){.kumo{width:100%;height:100%;right:0;min-width:0;border-radius:22px}.fox{position:relative;left:auto;bottom:auto;width:150%;height:94%;margin:0 0 -2% 0;scale:1}.speech{top:4%;left:5%;right:5%;font-size:clamp(15px,3.7vw,20px)}}
+</style>
+</head>
+<body>
+<main class="kumo" aria-label="Kumo, avatar virtual independiente">
+  <div class="glow"></div><div class="ring"></div>
+  <div class="speech">¡Hola! Soy Kumo, tu copiloto. ¿Listos para la próxima curva?</div>
+  <svg class="fox" viewBox="0 0 180 210" role="img" aria-label="Kumo, zorro piloto de Zen Drift Cruise">
+    <defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffbd70"/><stop offset="1" stop-color="#e65d27"/></linearGradient><linearGradient id="helmet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff933e"/><stop offset="1" stop-color="#ad3519"/></linearGradient></defs>
+    <ellipse cx="90" cy="190" rx="47" ry="11" fill="#0007"/>
+    <path d="M49 65 28 8q-3-8 7-4l42 30M130 65l22-56q4-7 8 1l-2 62" fill="url(#fur)" stroke="#9c3c1d" stroke-width="4" stroke-linejoin="round"/>
+    <path d="m49 42 20 9-21 6M131 42l-20 9 21 6" fill="#fff0d5"/><path d="m37 15 20 24M151 15l-13 26" fill="none" stroke="#ffd49a" stroke-width="3" stroke-linecap="round" opacity=".78"/>
+    <path d="M44 75q0-43 46-43t46 43v47q0 43-46 50-46-7-46-50z" fill="url(#fur)" stroke="#9b3e20" stroke-width="4"/>
+    <path d="M53 113q37 20 74 0v28q-34 29-74 0z" fill="#fff1dc"/><path d="M55 130q-8 7-12 1m94-1q8 7 12 1" fill="none" stroke="#f4b77d" stroke-width="3" stroke-linecap="round"/>
+    <path d="M39 80q5-51 51-51t51 51l-15 12q-36-18-72 0z" fill="url(#helmet)" stroke="#53271e" stroke-width="4"/>
+    <path d="M49 72q41-21 82 0l-5 25q-37-13-72 0z" fill="#172331" stroke="#ffc580" stroke-width="3"/>
+    <path d="M60 75q29-14 57-5" fill="none" stroke="#b8efff" stroke-opacity=".8" stroke-width="4" stroke-linecap="round"/>
+    <path d="M52 119q15-12 29 0M99 119q15-12 29 0" fill="none" stroke="#51332f" stroke-width="4" stroke-linecap="round"/><path d="M46 135q-7 4-11 0m99 0q7 4 11 0" fill="none" stroke="#b85b43" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+    <path d="M84 134q6-7 12 0-1 8-6 8t-6-8" fill="#5c2925"/><path d="M90 143q-8 9-15 1M90 143q8 9 15 1" fill="none" stroke="#8a3d2d" stroke-width="3" stroke-linecap="round"/>
+    <path d="M52 164q38 18 76 0l15 30H37z" fill="#202631" stroke="#ff913f" stroke-width="4"/><path d="m70 171 20 7 20-7-5 20H75z" fill="#f6f2e9"/><path d="M83 182h14l-7 10z" fill="#ef6329"/>
+    <path d="M51 185 31 199M129 185l20 14" stroke="#ffc578" stroke-width="10" stroke-linecap="round"/>
+  </svg>
+  <div class="tag">Kumo · drift co-pilot</div>
+</main>
+</body>
+</html>

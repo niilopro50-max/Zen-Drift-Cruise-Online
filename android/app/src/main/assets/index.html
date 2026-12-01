@@ -2606,7 +2606,29 @@ html.garage-preview-mode #c { position: fixed; inset: 0; width: 100%; height: 10
 .touch-quick-setting input[type="range"] { width: 100%; accent-color: #fb923c; }
 .touch-quick-setting select { width: 100%; }
 .leaderboard-card { width: min(100%,680px); margin: 18px 0; padding: 14px; border: 1px solid rgba(255,255,255,.14); border-radius: 15px; background: rgba(8,12,18,.72); box-shadow: 0 18px 55px rgba(0,0,0,.32); }
+.leaderboard-panels { display: grid; gap: 18px; width: min(100%,680px); margin-top: 20px; }
+.leaderboard-panel { min-width: 0; padding: 15px; border: 1px solid rgba(255,151,82,.2); border-radius: 16px; background: linear-gradient(145deg, rgba(20,18,19,.84), rgba(7,11,17,.76)); box-shadow: 0 14px 36px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.04); }
+.leaderboard-panel-title { display:flex; align-items:center; gap:11px; margin:0 0 8px; }
+.leaderboard-panel-title > span { display:grid; place-items:center; width:38px; height:38px; border:1px solid rgba(255,151,82,.32); border-radius:11px; background:rgba(249,115,22,.12); font-size:17px; }
+.leaderboard-panel-title h2 { margin:0; color:#fff5e9; font-size:14px; font-weight:950; letter-spacing:1.6px; }
+.leaderboard-panel-title p { margin:4px 0 0; color:#aab8c7; font-size:8px; font-weight:850; letter-spacing:1.4px; }
+.leaderboard-panel .leaderboard-card { width:100%; margin:0; padding:10px; }
+.leaderboard-panel .leaderboard-rows { max-height:34vh; max-height:34dvh; }
 .leaderboard-mode-tabs { display: flex; gap: 9px; margin-top: 14px; }
+.leaderboard-variant-tabs { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: min(100%, 470px); margin-top: 10px; padding: 5px; border: 1px solid rgba(255,151,82,.25); border-radius: 17px; background: linear-gradient(145deg, rgba(22,18,18,.96), rgba(7,11,17,.96)); box-shadow: 0 10px 28px rgba(0,0,0,.25), inset 0 1px rgba(255,255,255,.06); }
+.leaderboard-variant-tabs::before { position: absolute; z-index: -1; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 7.5px); border: 1px solid rgba(255,185,132,.72); border-radius: 12px; background: linear-gradient(135deg, #ffb064, #f97316 72%, #d94d0c); box-shadow: 0 4px 16px rgba(249,115,22,.3), inset 0 1px rgba(255,255,255,.42); content: ""; transition: transform .48s cubic-bezier(.22,1,.36,1), box-shadow .3s ease; }
+.leaderboard-variant-tabs.is-traffic::before { transform: translateX(calc(100% + 5px)); box-shadow: 0 4px 20px rgba(249,115,22,.42), inset 0 1px rgba(255,255,255,.42); }
+#menu-leaderboard-page .leaderboard-variant-tab { position: relative; display: grid; place-content: center; gap: 3px; min-width: 0; min-height: 54px; margin: 0; padding: 7px 10px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: #aab8c7; font-size: 11px; font-weight: 950; letter-spacing: .9px; line-height: 1.1; transition: color .28s ease, transform .32s cubic-bezier(.2,.8,.2,1); }
+#menu-leaderboard-page .leaderboard-variant-tab small { color: #8290a0; font-size: 8px; font-weight: 800; letter-spacing: 1.2px; }
+#menu-leaderboard-page .leaderboard-variant-tab:hover { color: #fff3e8; background: rgba(255,255,255,.055); }
+#menu-leaderboard-page .leaderboard-variant-tab:focus-visible { outline: 2px solid #ffd0a8; outline-offset: 2px; }
+#menu-leaderboard-page .leaderboard-variant-tab.is-active { color: #1d1009; transform: translateY(-1px); }
+#menu-leaderboard-page .leaderboard-variant-tab.is-active small { color: rgba(37,18,7,.72); }
+#menu-leaderboard-page .leaderboard-card { transition: opacity .22s ease, transform .32s cubic-bezier(.2,.8,.2,1), filter .22s ease; }
+#menu-leaderboard-page .leaderboard-card.is-switching { opacity: .2; transform: translateY(9px) scale(.99); filter: blur(2px); }
+#menu-leaderboard-page .leaderboard-card.is-entering { animation: leaderboard-card-arrive .42s cubic-bezier(.18,.75,.25,1) both; }
+@keyframes leaderboard-card-arrive { from { opacity: .35; transform: translateY(12px) scale(.985); filter: blur(2px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+@media(prefers-reduced-motion: reduce) { .leaderboard-variant-tabs::before, #menu-leaderboard-page .leaderboard-variant-tab, #menu-leaderboard-page .leaderboard-card { transition: none; animation: none; } }
 .leaderboard-rows { max-height: 52vh; max-height: 52dvh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 #menu-leaderboard-page .leaderboard-mode-tab { width: auto; flex: 1; min-height: 40px; margin: 0; padding: 8px 12px; }
 #menu-leaderboard-page .leaderboard-mode-tab.is-active { border-color: #fb923c; background: linear-gradient(120deg, rgba(249,115,22,.28), rgba(10,14,20,.86)); color: #fff; box-shadow: 0 0 18px rgba(249,115,22,.19); }
@@ -4386,6 +4408,41 @@ body {
 .language-picker button { min-width:34px; min-height:32px; padding:0 7px; border:1px solid transparent; border-radius:6px; background:transparent; color:#ffe8d5; font-size:10px; font-weight:900; cursor:pointer; }
 .language-picker button:hover,.language-picker button[aria-pressed="true"] { border-color:rgba(255,145,57,.78); background:rgba(249,115,22,.24); color:#fff; }
 @media(max-width:520px){.language-picker{top:max(10px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px))}.language-picker span{display:none}}
+#menu-incoming-modes-page { width: min(100%, 760px); color: #fff5e9; }
+#menu-incoming-modes-page > .menu-eyebrow { color: #ffb46f; font-family: "Arial Black", Impact, sans-serif; font-size: 10px; font-weight: 900; letter-spacing: 4px; }
+#menu-incoming-modes-page .ov-page-title { margin: 5px 0 8px; color: #fff7ed; font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif; font-size: clamp(38px, 5vw, 62px); font-style: italic; font-weight: 1000; letter-spacing: -.045em; line-height: .95; text-shadow: 3px 4px 0 #35170b, 0 8px 22px rgba(0,0,0,.88); }
+#menu-incoming-modes-page .menu-mode-card { display: block; width: 100%; min-height: 88px; margin: 12px 0; padding: 17px 22px; border: 1px solid rgba(255,151,83,.68); border-left: 4px solid #ff873b; border-radius: 5px 14px 5px 14px; background: linear-gradient(105deg, rgba(31,20,17,.97), rgba(19,17,20,.94) 72%, rgba(35,20,16,.94)); color: #fff6ec; font-family: "Arial Black", Impact, sans-serif; font-size: 17px; font-style: italic; font-weight: 900; letter-spacing: 1.3px; text-align: left; box-shadow: 0 12px 28px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.06); cursor: pointer; }
+#menu-incoming-modes-page .menu-mode-card span { display: block; }
+#menu-incoming-modes-page .menu-mode-card small { display: block; margin-top: 8px; color: #f4c39b; font-size: 10px; font-style: normal; letter-spacing: 1.1px; }
+#menu-incoming-modes-page .menu-mode-card:hover, #menu-incoming-modes-page .menu-mode-card:focus-visible { background: linear-gradient(105deg, rgba(77,40,23,.98), rgba(28,20,19,.96)); border-color: #ffc18b; box-shadow: 0 0 24px rgba(255,116,44,.2), 0 12px 28px rgba(0,0,0,.32); outline: none; }
+@media(max-width:560px){#menu-incoming-modes-page .menu-mode-card{min-height:82px;padding:16px;font-size:14px}}
+/* Final Game Modes showroom polish */
+#menu-modes-page { width:min(100%,720px); }
+#menu-modes-page > .menu-eyebrow { color:#ffb477; font-size:9px; font-weight:900; letter-spacing:4px; }
+#menu-modes-page > .ov-page-title { margin:7px 0 18px; font-size:clamp(34px,5vw,48px); letter-spacing:-1.8px; text-shadow:0 6px 26px rgba(249,115,22,.2); }
+#menu-modes-page button.menu-mode-card.mode-endless-option,
+#menu-modes-page button.menu-mode-card.mode-time-attack-option { min-height:104px; margin:11px 0; padding:22px 76px 20px 24px !important; border-radius:16px !important; text-align:left; background:linear-gradient(110deg,rgba(245,104,24,.34),rgba(22,20,22,.96) 68%) !important; border:1px solid rgba(255,154,91,.38) !important; border-left:3px solid #ff873b !important; box-shadow:0 12px 30px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.07) !important; transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .25s ease,box-shadow .3s ease,background .3s ease !important; }
+#menu-modes-page button.menu-mode-card.mode-endless-option::after,
+#menu-modes-page button.menu-mode-card.mode-time-attack-option::after { position:absolute; z-index:0; right:22px; top:50%; transform:translateY(-50%); color:rgba(255,173,111,.18); font-size:52px; font-weight:900; line-height:1; pointer-events:none; transition:transform .35s ease,color .3s ease; }
+#menu-modes-page #mode-endless::after { content:'∞'; }
+#menu-modes-page #mode-time-attack::after { content:'◷'; }
+#menu-modes-page #mode-cars-incoming::after { content:'🚘'; font-size:38px; filter:grayscale(.15); }
+#menu-modes-page button.menu-mode-card.mode-endless-option span,#menu-modes-page button.menu-mode-card.mode-time-attack-option span { font-size:16px; font-weight:950; letter-spacing:1.8px; }
+#menu-modes-page button.menu-mode-card.mode-endless-option small,#menu-modes-page button.menu-mode-card.mode-time-attack-option small { margin-top:8px; color:#d5b9a7 !important; font-size:9px; letter-spacing:1.5px; }
+#menu-modes-page button.menu-mode-card.mode-endless-option:hover,#menu-modes-page button.menu-mode-card.mode-time-attack-option:hover,#menu-modes-page button.menu-mode-card.mode-endless-option:focus-visible,#menu-modes-page button.menu-mode-card.mode-time-attack-option:focus-visible { transform:translateY(-3px) !important; border-color:rgba(255,185,132,.8) !important; background:linear-gradient(110deg,rgba(249,115,22,.52),rgba(25,20,19,.97) 72%) !important; box-shadow:0 16px 38px rgba(0,0,0,.34),0 0 24px rgba(249,115,22,.16) !important; outline:none; }
+#menu-modes-page button.menu-mode-card.mode-endless-option:hover::after,#menu-modes-page button.menu-mode-card.mode-time-attack-option:hover::after,#menu-modes-page button.menu-mode-card.mode-endless-option:focus-visible::after,#menu-modes-page button.menu-mode-card.mode-time-attack-option:focus-visible::after { transform:translateY(-50%) scale(1.12) rotate(-5deg); color:rgba(255,190,139,.42); }
+#menu-modes-page #mode-cars-incoming { background:linear-gradient(110deg,rgba(244,111,24,.48),rgba(17,21,26,.97) 68%) !important; border-color:rgba(255,173,111,.54) !important; }
+#menu-modes-page .mode-coming-soon { min-height:64px; border-radius:12px; }
+#menu-incoming-modes-page { width:min(100%,720px); }
+#menu-incoming-modes-page > .menu-eyebrow { color:#ffb477; font-size:9px; font-weight:900; letter-spacing:4px; }
+#menu-incoming-modes-page > .ov-page-title { margin:7px 0 18px; font-size:clamp(32px,5vw,44px); }
+#menu-incoming-modes-page button.menu-mode-card { position:relative; isolation:isolate; overflow:hidden; width:100%; min-height:102px; margin:11px 0; padding:22px 76px 20px 24px; border:1px solid rgba(255,154,91,.42); border-left:3px solid #ff873b; border-radius:16px; background:linear-gradient(110deg,rgba(245,104,24,.4),rgba(18,19,23,.97) 68%); color:#fff6ee; text-align:left; box-shadow:0 12px 30px rgba(0,0,0,.28); transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease; }
+#menu-incoming-modes-page button.menu-mode-card::after { position:absolute; z-index:-1; right:22px; top:50%; transform:translateY(-50%); color:rgba(255,173,111,.24); font-size:46px; font-weight:900; content:'∞'; }
+#menu-incoming-modes-page #mode-incoming-time-attack::after { content:'◷'; }
+#menu-incoming-modes-page button.menu-mode-card span { font-size:15px; font-weight:950; letter-spacing:1.5px; }
+#menu-incoming-modes-page button.menu-mode-card small { margin-top:8px; color:#e4c4ae; font-size:9px; letter-spacing:1.2px; }
+#menu-incoming-modes-page button.menu-mode-card:hover,#menu-incoming-modes-page button.menu-mode-card:focus-visible { transform:translateY(-3px); border-color:#ffc28f; box-shadow:0 16px 36px rgba(0,0,0,.36),0 0 22px rgba(249,115,22,.2); outline:none; }
+@media(max-width:560px) { #menu-modes-page button.menu-mode-card.mode-endless-option,#menu-modes-page button.menu-mode-card.mode-time-attack-option,#menu-incoming-modes-page button.menu-mode-card { min-height:88px; padding:18px 60px 17px 17px !important; border-radius:13px !important; } #menu-modes-page button.menu-mode-card.mode-endless-option span,#menu-modes-page button.menu-mode-card.mode-time-attack-option span,#menu-incoming-modes-page button.menu-mode-card span { font-size:13px; } #menu-modes-page button.menu-mode-card.mode-endless-option::after,#menu-modes-page button.menu-mode-card.mode-time-attack-option::after,#menu-incoming-modes-page button.menu-mode-card::after { right:15px; font-size:38px; } }
 </style>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#ea580c">
@@ -4401,7 +4458,7 @@ body {
   <div class="hud-top">
     <div class="hud-brand">
       <span class="hud-tag">VoiceOS Experience</span>
-      <div class="hud-title">Zen Cruise <span class="hud-badge" id="hud-weather-badge">GOLDEN SUNSET • RAIN DRIFT</span></div>
+      <div class="hud-title">Zen Cruise <span class="hud-badge" id="hud-weather-badge">GOLDEN SUNSET • RAIN DRIFT</span> <span class="hud-badge" id="hud-traffic-badge" hidden>🚘 ONCOMING TRAFFIC</span></div>
       <span id="hud-player-name" class="hud-player-name">DRIVER</span>
     </div>
     <div id="time-attack-hud" aria-label="Time Attack race information">
@@ -4603,6 +4660,12 @@ body {
         <button class="garage-color selected" data-car-color="#f8fafc" style="--paint:#f8fafc" aria-label="White" title="White" type="button"></button>
         <button class="garage-color" data-car-color="#16a34a" style="--paint:#16a34a" aria-label="Green" title="Green" type="button"></button>
         <button class="garage-color" data-car-color="#f97316" style="--paint:#f97316" aria-label="Orange" title="Orange" type="button"></button>
+        <button class="garage-color" data-car-color="#facc15" style="--paint:#facc15" aria-label="Sunshine yellow" title="Sunshine yellow" type="button"></button>
+        <button class="garage-color" data-car-color="#a855f7" style="--paint:#a855f7" aria-label="Electric purple" title="Electric purple" type="button"></button>
+        <button class="garage-color" data-car-color="#ec4899" style="--paint:#ec4899" aria-label="Hot pink" title="Hot pink" type="button"></button>
+        <button class="garage-color" data-car-color="#38bdf8" style="--paint:#38bdf8" aria-label="Ice blue" title="Ice blue" type="button"></button>
+        <button class="garage-color" data-car-color="#14b8a6" style="--paint:#14b8a6" aria-label="Turquoise" title="Turquoise" type="button"></button>
+        <button class="garage-color" data-car-color="#94a3b8" style="--paint:#94a3b8" aria-label="Silver" title="Silver" type="button"></button>
       </div>
 
       <div class="garage-current">
@@ -4643,12 +4706,31 @@ body {
         <small>3 CHECKPOINTS • 1 FINISH LINE • PERSONAL BEST</small>
       </button>
 
+      <button class="menu-mode-card mode-time-attack-option" id="mode-cars-incoming" type="button">
+        <span>🚘 CARS INCOMING</span>
+        <small>DODGE ONCOMING TRAFFIC</small>
+      </button>
+
       <button class="menu-mode-card mode-coming-soon" type="button" disabled>
         <span>DRIFT CHALLENGE</span>
         <small>COMING SOON</small>
       </button>
 
       <button class="menu-back" data-menu-back type="button">← BACK TO MENU</button>
+    </section>
+
+    <section id="menu-incoming-modes-page" class="ov-page" hidden>
+      <div class="menu-eyebrow">CARS INCOMING</div>
+      <div class="ov-page-title">CHOOSE YOUR RACE</div>
+      <button class="menu-mode-card mode-endless-option" id="mode-incoming-endless" type="button">
+        <span>ENDLESS WITH TRAFFIC</span>
+        <small>KEEP CRUISING • DODGE EVERY CAR</small>
+      </button>
+      <button class="menu-mode-card mode-time-attack-option" id="mode-incoming-time-attack" type="button">
+        <span>TIME ATTACK WITH TRAFFIC</span>
+        <small>3 CHECKPOINTS • ONCOMING CARS</small>
+      </button>
+      <button class="menu-back" id="incoming-modes-back" type="button">← BACK TO GAME MODES</button>
     </section>
 
     <section id="menu-settings-page" class="ov-page" hidden>
@@ -4695,17 +4777,22 @@ body {
     </section>
 
     <section id="menu-leaderboard-page" class="ov-page" hidden>
-      <div id="leaderboard-eyebrow" class="menu-eyebrow">TIME ATTACK • WORLDWIDE</div>
+      <div id="leaderboard-eyebrow" class="menu-eyebrow">GLOBAL RECORDS • TOP 50</div>
       <div class="ov-page-title">LEADERBOARD</div>
-      <p id="leaderboard-copy" class="ov-page-copy">Fastest shared account records. Sign in and opt in from Settings to share your scores.</p>
-      <div class="leaderboard-mode-tabs" role="tablist" aria-label="Leaderboard mode">
-        <button class="menu-back leaderboard-mode-tab is-active" type="button" role="tab" aria-selected="true" data-leaderboard-mode="timeAttack">TIME ATTACK</button>
-        <button class="menu-back leaderboard-mode-tab" type="button" role="tab" aria-selected="false" data-leaderboard-mode="endless">ENDLESS</button>
+      <p id="leaderboard-copy" class="ov-page-copy">Compare the fastest Time Attack times and longest finished Endless runs.</p>
+      <div class="leaderboard-variant-tabs" role="tablist" aria-label="Traffic leaderboard">
+        <button class="menu-back leaderboard-variant-tab is-active" type="button" role="tab" aria-selected="true" data-leaderboard-variant="normal"><span>🏁 NORMAL</span><small>CLASSIC RECORDS</small></button>
+        <button class="menu-back leaderboard-variant-tab" type="button" role="tab" aria-selected="false" data-leaderboard-variant="traffic"><span>🚘 CARS INCOMING</span><small>TRAFFIC RECORDS</small></button>
       </div>
-      <div class="leaderboard-card">
-        <div class="leaderboard-heading"><span>RANK</span><span>DRIVER</span><span id="leaderboard-score-heading">BEST TIME</span></div>
-        <div id="leaderboard-rows" class="leaderboard-rows" aria-live="polite"><p class="leaderboard-message">Loading the leaderboard…</p></div>
-        <p id="leaderboard-status" class="leaderboard-status" aria-live="polite"></p>
+      <div class="leaderboard-panels">
+        <section class="leaderboard-panel" aria-labelledby="time-attack-leaderboard-title">
+          <div class="leaderboard-panel-title"><span>🏁</span><div><h2 id="time-attack-leaderboard-title">TIME ATTACK</h2><p>FASTEST COMPLETION</p></div></div>
+          <div class="leaderboard-card"><div class="leaderboard-heading"><span>RANK</span><span>DRIVER</span><span>BEST TIME</span></div><div id="time-attack-leaderboard-rows" class="leaderboard-rows" aria-live="polite"><p class="leaderboard-message">Loading leaderboard…</p></div><p id="time-attack-leaderboard-status" class="leaderboard-status" aria-live="polite"></p></div>
+        </section>
+        <section class="leaderboard-panel" aria-labelledby="endless-leaderboard-title">
+          <div class="leaderboard-panel-title"><span>♾️</span><div><h2 id="endless-leaderboard-title">ENDLESS</h2><p>LONGEST FINISHED RUN</p></div></div>
+          <div class="leaderboard-card"><div class="leaderboard-heading"><span>RANK</span><span>DRIVER</span><span>PLAYED</span></div><div id="endless-leaderboard-rows" class="leaderboard-rows" aria-live="polite"><p class="leaderboard-message">Loading leaderboard…</p></div><p id="endless-leaderboard-status" class="leaderboard-status" aria-live="polite"></p></div>
+        </section>
       </div>
       <button id="leaderboard-refresh" class="menu-back" type="button">↻ REFRESH</button>
       <button class="menu-back" data-menu-back type="button">← BACK TO MENU</button>
@@ -4876,9 +4963,10 @@ function formatKeyBinding(code) {
   return ({ ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: 'SPACE' })[code] || code.replace(/^Key/, '').replace(/^Digit/, '');
 }
 function isDrivingBinding(action, code) {
-  return keyBindings[action] === code || (
-    keyBindings[action] === DEFAULT_KEY_BINDINGS[action] && DEFAULT_KEY_ALIASES[action].includes(code)
-  );
+  // Keep the familiar arrow keys available even when a custom binding was
+  // saved on this device. Custom bindings remain active alongside them.
+  return keyBindings[action] === code || DEFAULT_KEY_BINDINGS[action] === code ||
+    DEFAULT_KEY_ALIASES[action].includes(code);
 }
 function renderKeyBindings() {
   document.querySelectorAll('[data-rebind]').forEach((button) => {
@@ -4962,15 +5050,18 @@ window.addEventListener('keydown', (e) => {
 
   const isDrivingKey = Object.keys(keyBindings).some((action) => isDrivingBinding(action, e.code));
   if (isDrivingKey) e.preventDefault();
-  if (autoDriveEnabled && isDrivingKey) {
+  const raceCountdown = gameMode === 'timeAttack' && timeAttackState === 'countdown';
+  if (!raceCountdown && autoDriveEnabled && isDrivingKey) {
     setAutoDrive(false);
   }
 
-  if (isDrivingBinding('up', e.code)) keys.up = true;
-  if (isDrivingBinding('down', e.code)) keys.down = true;
-  if (isDrivingBinding('left', e.code)) keys.left = true;
-  if (isDrivingBinding('right', e.code)) keys.right = true;
-  if (isDrivingBinding('handbrake', e.code)) keys.handbrake = true;
+  if (!raceCountdown) {
+    if (isDrivingBinding('up', e.code)) keys.up = true;
+    if (isDrivingBinding('down', e.code)) keys.down = true;
+    if (isDrivingBinding('left', e.code)) keys.left = true;
+    if (isDrivingBinding('right', e.code)) keys.right = true;
+    if (isDrivingBinding('handbrake', e.code)) keys.handbrake = true;
+  }
   if ((e.code === 'KeyP' || e.key === 'p' || e.key === 'P') && !e.repeat) {
     toggleSunset(true);
   }
@@ -5282,6 +5373,7 @@ function showMenuPage(page) {
     'home',
     'garage-page',
     'modes-page',
+    'incoming-modes-page',
     'settings-page',
     'leaderboard-page',
     'account-page',
@@ -5342,6 +5434,7 @@ function returnToHome() {
   syncRainAmbience();
   stopThunderSound();
   gameMode = 'endless';
+  incomingTrafficMode = false;
   timeAttackState = 'idle';
   updateRaceHUDMode();
   updateRaceStatus('', false);
@@ -5399,6 +5492,8 @@ function updateRaceStatus(message, visible = true) {
 
 function updateRaceHUDMode() {
   const isTimeAttack = gameMode === 'timeAttack';
+  const trafficBadge = document.getElementById('hud-traffic-badge');
+  if (trafficBadge) trafficBadge.hidden = !incomingTrafficMode;
   const label = document.querySelector('#hud-time').parentElement.nextElementSibling;
   const panel = document.getElementById('time-attack-hud');
   const checkpointBadge = document.getElementById('hud-time-checkpoints');
@@ -5502,9 +5597,10 @@ function getRaceElapsedMs() {
   );
 }
 
-function getTimeAttackBest() {
+function getTimeAttackBest(forceTraffic = false) {
   try {
-    const value = Number(localStorage.getItem('zen-drift-time-attack-best'));
+    const key = (incomingTrafficMode || forceTraffic) ? 'zen-drift-time-attack-traffic-best' : 'zen-drift-time-attack-best';
+    const value = Number(localStorage.getItem(key));
     return Number.isFinite(value) && value > 0 ? value : null;
   } catch (_) {
     return null;
@@ -5531,9 +5627,9 @@ function finishTimeAttack() {
 
   if (isNewBest) {
     try {
-      localStorage.setItem('zen-drift-time-attack-best', String(timeAttackFinishMs));
+      localStorage.setItem(incomingTrafficMode ? 'zen-drift-time-attack-traffic-best' : 'zen-drift-time-attack-best', String(timeAttackFinishMs));
           if (timeAttackRecording.length > 1) {
-        localStorage.setItem('zen-drift-time-attack-ghost', JSON.stringify({
+        localStorage.setItem(incomingTrafficMode ? 'zen-drift-time-attack-traffic-ghost' : 'zen-drift-time-attack-ghost', JSON.stringify({
           v: 1,
           duration: timeAttackFinishMs,
           samples: timeAttackRecording
@@ -5541,8 +5637,20 @@ function finishTimeAttack() {
       }
 } catch (_) {}
   }
-  scheduleCloudProgressSave();
-  if (cloudAccountUser && hasLeaderboardOptIn()) {
+  if (!incomingTrafficMode) scheduleCloudProgressSave();
+  if (incomingTrafficMode && cloudAccountUser && hasLeaderboardOptIn()) {
+    document.getElementById('race-leaderboard-btn').hidden = false;
+    shareStatus.textContent = 'Sharing your Cars Incoming best time…';
+    submitLeaderboardTime(cloudAccountUser, best, playerName, true).then(() => {
+      shareStatus.textContent = 'Your Cars Incoming time is shared on its leaderboard.';
+    }).catch((error) => {
+      console.error('Traffic leaderboard submission failed:', error);
+      shareStatus.textContent = `Saved on this device, but could not be shared: ${getLeaderboardErrorText(error)}`;
+    });
+  } else if (incomingTrafficMode) {
+    shareStatus.textContent = 'Cars Incoming time saved on this device. Sign in and enable sharing to publish it.';
+    document.getElementById('race-leaderboard-btn').hidden = false;
+  } else if (cloudAccountUser && hasLeaderboardOptIn()) {
     shareStatus.textContent = 'Sharing your best time…';
     submitLeaderboardTime(cloudAccountUser, best, playerName).then(() => {
       if (shareStatus.textContent === 'Sharing your best time…') {
@@ -5588,6 +5696,7 @@ function startTimeAttack() {
   timeAttackHudLastUpdate = 0;
   timeAttackGhost = loadTimeAttackGhost();
   updateRaceHUDMode();
+  document.getElementById('race-leaderboard-btn').hidden = incomingTrafficMode;
   updateTimeAttackHUD(true);
   updateRaceStatus('GET READY • 3', true);
   clearDrivingKeys();
@@ -5623,12 +5732,17 @@ document.getElementById('resume-btn').addEventListener('click', togglePause);
 document.getElementById('pause-home-btn').addEventListener('click', returnToHome);
 
 document.getElementById('start-btn').addEventListener('click', startGame);
-document.getElementById('mode-endless').addEventListener('click', startGame);
-document.getElementById('mode-time-attack').addEventListener('click', startTimeAttack);
+document.getElementById('mode-endless').addEventListener('click', () => { incomingTrafficMode = false; startGame(); });
+document.getElementById('mode-time-attack').addEventListener('click', () => { incomingTrafficMode = false; startTimeAttack(); });
+document.getElementById('mode-cars-incoming').addEventListener('click', () => showMenuPage('incoming-modes-page'));
+document.getElementById('mode-incoming-endless').addEventListener('click', () => { incomingTrafficMode = true; resetIncomingTraffic(); startGame(); });
+document.getElementById('mode-incoming-time-attack').addEventListener('click', () => { incomingTrafficMode = true; resetIncomingTraffic(); startTimeAttack(); });
+document.getElementById('incoming-modes-back').addEventListener('click', () => showMenuPage('modes-page'));
 document.getElementById('race-retry-btn').addEventListener('click', startTimeAttack);
 document.getElementById('race-leaderboard-btn').addEventListener('click', () => {
   showMenuPage('leaderboard-page');
   setLeaderboardMode('timeAttack');
+  setLeaderboardTrafficMode(incomingTrafficMode);
   loadLeaderboard();
 });
 document.getElementById('race-home-btn').addEventListener('click', returnToHome);
@@ -5639,7 +5753,14 @@ document.getElementById('menu-settings').addEventListener('click', () => showMen
 document.getElementById('menu-leaderboard').addEventListener('click', () => {
   showMenuPage('leaderboard-page');
   setLeaderboardMode('timeAttack');
+  setLeaderboardTrafficMode(false);
   loadLeaderboard();
+});
+document.querySelectorAll('[data-leaderboard-variant]').forEach((button) => {
+  button.addEventListener('click', () => {
+    setLeaderboardTrafficMode(button.dataset.leaderboardVariant === 'traffic');
+    switchLeaderboardView();
+  });
 });
 document.getElementById('leaderboard-refresh').addEventListener('click', loadLeaderboard);
 document.querySelectorAll('[data-leaderboard-mode]').forEach((button) => {
@@ -5932,7 +6053,13 @@ const garageColorNames = {
   '#171717': 'BLACK',
   '#f8fafc': 'WHITE',
   '#16a34a': 'GREEN',
-  '#f97316': 'ORANGE'
+  '#f97316': 'ORANGE',
+  '#facc15': 'SUNSHINE YELLOW',
+  '#a855f7': 'ELECTRIC PURPLE',
+  '#ec4899': 'HOT PINK',
+  '#38bdf8': 'ICE BLUE',
+  '#14b8a6': 'TURQUOISE',
+  '#94a3b8': 'SILVER'
 };
 
 function updateGarageSelection() {
@@ -6112,8 +6239,11 @@ const cloudClient = cloudConfig?.url && cloudConfig?.anonKey && window.supabase?
   : null;
 const LEADERBOARD_TABLE = 'time_attack_leaderboard';
 const ENDLESS_LEADERBOARD_TABLE = 'endless_leaderboard';
+const TRAFFIC_LEADERBOARD_TABLE = 'traffic_time_attack_leaderboard';
+const TRAFFIC_ENDLESS_LEADERBOARD_TABLE = 'traffic_endless_leaderboard';
 const LEADERBOARD_OPT_IN_KEY = 'zen-drift-leaderboard-opt-in';
 let currentLeaderboardMode = 'timeAttack';
+let currentLeaderboardTrafficMode = false;
 let cloudAccountUser = null;
 let cloudSaveTimer = 0;
 let cloudSaveRetryTimer = 0;
@@ -6151,22 +6281,42 @@ function updateLeaderboardOptStatus() {
 
 function setLeaderboardMode(mode) {
   currentLeaderboardMode = mode === 'endless' ? 'endless' : 'timeAttack';
-  const isEndless = currentLeaderboardMode === 'endless';
-  document.getElementById('leaderboard-eyebrow').textContent = isEndless ? 'ENDLESS • WORLDWIDE' : 'TIME ATTACK • WORLDWIDE';
-  document.getElementById('leaderboard-copy').textContent = isEndless
-    ? 'Longest total Endless playtime from shared account records.'
-    : 'Fastest shared Time Attack records.';
-  document.getElementById('leaderboard-score-heading').textContent = isEndless ? 'PLAYED' : 'BEST TIME';
-  document.querySelectorAll('[data-leaderboard-mode]').forEach((button) => {
-    const active = button.dataset.leaderboardMode === currentLeaderboardMode;
+}
+
+function setLeaderboardTrafficMode(enabled) {
+  currentLeaderboardTrafficMode = Boolean(enabled);
+  document.querySelector('.leaderboard-variant-tabs')?.classList.toggle('is-traffic', currentLeaderboardTrafficMode);
+  document.getElementById('leaderboard-eyebrow').textContent = currentLeaderboardTrafficMode ? 'CARS INCOMING • TOP 50' : 'GLOBAL RECORDS • TOP 50';
+  document.getElementById('leaderboard-copy').textContent = currentLeaderboardTrafficMode
+    ? 'Time Attack and Endless records with oncoming traffic. Switch back to compare standard runs.'
+    : 'Compare the fastest Time Attack times and longest finished Endless runs.';
+  document.querySelectorAll('[data-leaderboard-variant]').forEach((button) => {
+    const active = (button.dataset.leaderboardVariant === 'traffic') === currentLeaderboardTrafficMode;
     button.classList.toggle('is-active', active);
     button.setAttribute('aria-selected', String(active));
   });
+  setLeaderboardMode(currentLeaderboardMode);
 }
 
-async function loadLeaderboard() {
-  const rows = document.getElementById('leaderboard-rows');
-  const status = document.getElementById('leaderboard-status');
+let leaderboardSwitchTimer = 0;
+function switchLeaderboardView() {
+  const cards = [...document.querySelectorAll('#menu-leaderboard-page .leaderboard-card')];
+  if (!cards.length) return loadLeaderboard();
+  window.clearTimeout(leaderboardSwitchTimer);
+  cards.forEach((card) => { card.classList.remove('is-entering'); card.classList.add('is-switching'); });
+  leaderboardSwitchTimer = window.setTimeout(() => {
+    loadLeaderboard().finally(() => {
+      cards.forEach((card) => { card.classList.remove('is-switching'); card.classList.add('is-entering'); });
+      window.setTimeout(() => cards.forEach((card) => card.classList.remove('is-entering')), 460);
+    });
+  }, 130);
+}
+
+async function loadLeaderboardBoard(mode) {
+  const isEndless = mode === 'endless';
+  const prefix = isEndless ? 'endless' : 'time-attack';
+  const rows = document.getElementById(`${prefix}-leaderboard-rows`);
+  const status = document.getElementById(`${prefix}-leaderboard-status`);
   if (!rows || !status) return;
   rows.replaceChildren();
   const loading = document.createElement('p');
@@ -6179,20 +6329,22 @@ async function loadLeaderboard() {
     return;
   }
   try {
-    const isEndless = currentLeaderboardMode === 'endless';
+    const isTraffic = currentLeaderboardTrafficMode;
     // Recover an existing local/cloud best when the player opens the board.
     // This still requires sign-in and the player's share setting.
     if (!isEndless && cloudAccountUser && hasLeaderboardOptIn()) {
-      const best = getTimeAttackBest();
+      const best = getTimeAttackBest(isTraffic);
       if (best !== null) {
-        try { await submitLeaderboardTime(cloudAccountUser, best, playerName); }
+        try { await submitLeaderboardTime(cloudAccountUser, best, playerName, isTraffic); }
         catch (submitError) {
           console.error('Leaderboard recovery submission failed:', submitError);
           status.textContent = `Could not submit your saved record: ${getLeaderboardErrorText(submitError)}`;
         }
       }
     }
-    const table = isEndless ? ENDLESS_LEADERBOARD_TABLE : LEADERBOARD_TABLE;
+    const table = isTraffic
+      ? (isEndless ? TRAFFIC_ENDLESS_LEADERBOARD_TABLE : TRAFFIC_LEADERBOARD_TABLE)
+      : (isEndless ? ENDLESS_LEADERBOARD_TABLE : LEADERBOARD_TABLE);
     const scoreColumn = isEndless ? 'play_time_ms' : 'best_time_ms';
     const { data, error } = await cloudClient.from(table)
       .select(`driver_name,${scoreColumn}`)
@@ -6243,13 +6395,18 @@ async function loadLeaderboard() {
   }
 }
 
-async function submitLeaderboardTime(user, timeMs, name = playerName) {
+async function loadLeaderboard() {
+  await Promise.all([loadLeaderboardBoard('timeAttack'), loadLeaderboardBoard('endless')]);
+}
+
+async function submitLeaderboardTime(user, timeMs, name = playerName, traffic = false) {
   const status = document.getElementById('leaderboard-status');
   if (!cloudClient || !user || !hasLeaderboardOptIn()) return;
   const score = Math.round(Number(timeMs));
   if (!Number.isFinite(score) || score < 1 || score > 3600000) return;
   const cleanName = cleanPlayerName(String(name || 'Driver')) || 'Driver';
-  const { data: current, error: readError } = await cloudClient.from(LEADERBOARD_TABLE)
+  const table = traffic ? TRAFFIC_LEADERBOARD_TABLE : LEADERBOARD_TABLE;
+  const { data: current, error: readError } = await cloudClient.from(table)
     .select('best_time_ms,driver_name').eq('user_id', user.id).maybeSingle();
   if (readError) throw readError;
   const currentBest = Number(current?.best_time_ms);
@@ -6257,7 +6414,7 @@ async function submitLeaderboardTime(user, timeMs, name = playerName) {
     ? Math.min(currentBest, score)
     : score;
   if (current?.driver_name === cleanName && currentBest === bestTime) return;
-  const { error } = await cloudClient.from(LEADERBOARD_TABLE).upsert({
+  const { error } = await cloudClient.from(table).upsert({
     user_id: user.id,
     driver_name: cleanName,
     best_time_ms: bestTime,
@@ -6267,12 +6424,13 @@ async function submitLeaderboardTime(user, timeMs, name = playerName) {
   if (status) status.textContent = 'Your best time has been shared on the leaderboard.';
 }
 
-async function submitEndlessPlayTime(user, playTimeMs, name = playerName) {
+async function submitEndlessPlayTime(user, playTimeMs, name = playerName, traffic = false) {
   if (!cloudClient || !user || !hasLeaderboardOptIn()) return;
   const score = Math.floor(Number(playTimeMs));
   if (!Number.isFinite(score) || score < 1) return;
   const cleanName = cleanPlayerName(String(name || 'Driver')) || 'Driver';
-  const { data: current, error: readError } = await cloudClient.from(ENDLESS_LEADERBOARD_TABLE)
+  const table = traffic ? TRAFFIC_ENDLESS_LEADERBOARD_TABLE : ENDLESS_LEADERBOARD_TABLE;
+  const { data: current, error: readError } = await cloudClient.from(table)
     .select('play_time_ms,driver_name').eq('user_id', user.id).maybeSingle();
   if (readError) throw readError;
   const currentPlayTime = Number(current?.play_time_ms);
@@ -6280,7 +6438,7 @@ async function submitEndlessPlayTime(user, playTimeMs, name = playerName) {
     ? Math.max(currentPlayTime, score)
     : score;
   if (current?.driver_name === cleanName && currentPlayTime === bestPlayTime) return;
-  const { error } = await cloudClient.from(ENDLESS_LEADERBOARD_TABLE).upsert({
+  const { error } = await cloudClient.from(table).upsert({
     user_id: user.id,
     driver_name: cleanName,
     play_time_ms: bestPlayTime,
@@ -6297,6 +6455,8 @@ document.getElementById('leaderboard-opt-in')?.addEventListener('change', async 
     const results = await Promise.all([
       cloudClient.from(LEADERBOARD_TABLE).delete().eq('user_id', cloudAccountUser.id),
       cloudClient.from(ENDLESS_LEADERBOARD_TABLE).delete().eq('user_id', cloudAccountUser.id),
+      cloudClient.from(TRAFFIC_LEADERBOARD_TABLE).delete().eq('user_id', cloudAccountUser.id),
+      cloudClient.from(TRAFFIC_ENDLESS_LEADERBOARD_TABLE).delete().eq('user_id', cloudAccountUser.id),
     ]);
     const error = results.find((result) => result.error)?.error;
     if (error) {
@@ -6311,6 +6471,8 @@ document.getElementById('leaderboard-opt-in')?.addEventListener('change', async 
   try {
     if (best !== null) await submitLeaderboardTime(cloudAccountUser, best, playerName);
     await submitEndlessPlayTime(cloudAccountUser, totalEndlessPlayMs(), playerName);
+    const trafficBest = getTimeAttackBest(true);
+    if (trafficBest !== null) await submitLeaderboardTime(cloudAccountUser, trafficBest, playerName, true);
   }
   catch (error) {
     console.error('Leaderboard submission failed:', error);
@@ -6924,6 +7086,215 @@ function extendRoad(targetCount) {
 
 extendRoad(1400);
 
+const incomingTrafficCars = [];
+const INCOMING_TRAFFIC_PAINTS = ['#e11d48', '#38bdf8', '#facc15', '#22c55e', '#f8fafc', '#a855f7'];
+let incomingTrafficNextSpawnAt = 0;
+let incomingTrafficHitCooldownMs = 0;
+
+function resetIncomingTraffic() {
+  incomingTrafficCars.length = 0;
+  incomingTrafficNextSpawnAt = 0;
+  incomingTrafficHitCooldownMs = 0;
+}
+
+function roadPointAt(nodePosition, laneOffset) {
+  const index = Math.max(0, Math.min(roadNodes.length - 2, Math.floor(nodePosition)));
+  const fraction = Math.max(0, Math.min(1, nodePosition - index));
+  const a = roadNodes[index];
+  const b = roadNodes[index + 1];
+  if (!a || !b) return null;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const length = Math.hypot(dx, dy) || 1;
+  const tx = dx / length;
+  const ty = dy / length;
+  return { x: a.x + dx * fraction - ty * laneOffset, y: a.y + dy * fraction + tx * laneOffset, angle: Math.atan2(-ty, -tx) };
+}
+
+function getIncomingTrafficViewBounds() {
+  const zoom = mobileDrivingMode ? 0.80 : 1;
+  return {
+    centerX: camX,
+    centerY: mobileDrivingMode ? camY - h * 0.25 / zoom : camY,
+    halfWidth: w / (2 * zoom),
+    halfHeight: h / (2 * zoom),
+    spriteMargin: 34 / zoom
+  };
+}
+
+function updateIncomingTraffic(frameScale) {
+  if (!incomingTrafficMode || !gameStarted) return;
+  if (gameMode === 'timeAttack' && timeAttackState !== 'racing') return;
+  incomingTrafficHitCooldownMs = Math.max(0, incomingTrafficHitCooldownMs - frameScale * BASE_SIMULATION_FRAME_MS);
+  const now = Date.now();
+  if (incomingTrafficNextSpawnAt <= now) {
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const laneOffset = side * (62 + Math.random() * 18);
+    const type = Math.random() < 0.22 ? 'truck' : 'car';
+    // Reveal traffic farther ahead at higher player speeds to preserve reaction time.
+    const lookAheadNodes = Math.min(90, 30 + car.speed * 2.9 + Math.random() * 6);
+    const nodePosition = Math.min(roadNodes.length - 20, lastClosestNode + lookAheadNodes);
+    const pose = roadPointAt(nodePosition, laneOffset);
+    if (pose) incomingTrafficCars.push({ node: nodePosition, laneOffset, speed: type === 'truck' ? 1.6 + Math.random() * 0.8 : 2.8 + Math.random() * 1.4, type, nearMissShown: false, hasBeenOnScreen: false, paint: INCOMING_TRAFFIC_PAINTS[Math.floor(Math.random() * INCOMING_TRAFFIC_PAINTS.length)], ...pose });
+    // Keep a steady stream even when the player slows down or stops.
+    incomingTrafficNextSpawnAt = now + 2200 + Math.random() * 800;
+  }
+  for (let i = incomingTrafficCars.length - 1; i >= 0; i--) {
+    const trafficCar = incomingTrafficCars[i];
+    trafficCar.node -= trafficCar.speed * frameScale / ROAD_NODE_DIST;
+    const pose = roadPointAt(trafficCar.node, trafficCar.laneOffset);
+    if (!pose) { incomingTrafficCars.splice(i, 1); continue; }
+    Object.assign(trafficCar, pose);
+    // Keep cars approaching from ahead; remove them only after they have
+    // entered the viewport and then fully left it.
+    const view = getIncomingTrafficViewBounds();
+    const spriteMargin = trafficCar.type === 'truck' ? 52 / (mobileDrivingMode ? 0.80 : 1) : view.spriteMargin;
+    const insideView = Math.abs(trafficCar.x - view.centerX) <= view.halfWidth + spriteMargin && Math.abs(trafficCar.y - view.centerY) <= view.halfHeight + spriteMargin;
+    if (insideView) trafficCar.hasBeenOnScreen = true;
+    else if (trafficCar.hasBeenOnScreen) { incomingTrafficCars.splice(i, 1); continue; }
+    // Cars that never entered the viewport (for example after a sharp bend)
+    // can still be cleaned up once they have passed the player.
+    if (!trafficCar.hasBeenOnScreen && trafficCar.node < lastClosestNode - 3) { incomingTrafficCars.splice(i, 1); continue; }
+    const dx = car.x - trafficCar.x;
+    const dy = car.y - trafficCar.y;
+    const distance = Math.hypot(dx, dy);
+    const collisionRadius = trafficCar.type === 'truck' ? 68 : 39;
+    if (!trafficCar.nearMissShown && car.speed > 8 && distance > collisionRadius + 5 && distance < collisionRadius + 30) {
+      trafficCar.nearMissShown = true;
+      showToast('⚡', 'CLOSE PASS!');
+    }
+    if (distance < collisionRadius && incomingTrafficHitCooldownMs <= 0) {
+      const direction = distance > 0.001 ? 1 / distance : 0;
+      car.vx = car.vx * 0.22 + dx * direction * 2.4;
+      car.vy = car.vy * 0.22 + dy * direction * 2.4;
+      car.speed = Math.hypot(car.vx, car.vy);
+      car.steer *= 0.35;
+      incomingTrafficHitCooldownMs = 1200;
+      incomingTrafficCars.splice(i, 1);
+      showToast('🚘', 'Traffic collision! Keep going.');
+    }
+  }
+}
+
+function drawIncomingTraffic() {
+  if (!incomingTrafficMode) return;
+  const view = getIncomingTrafficViewBounds();
+  for (const trafficCar of incomingTrafficCars) {
+    const spriteMargin = trafficCar.type === 'truck' ? 52 / (mobileDrivingMode ? 0.80 : 1) : view.spriteMargin;
+    if (Math.abs(trafficCar.x - view.centerX) > view.halfWidth + spriteMargin ||
+        Math.abs(trafficCar.y - view.centerY) > view.halfHeight + spriteMargin) continue;
+    ctx.save();
+    ctx.translate(trafficCar.x, trafficCar.y);
+    ctx.rotate(trafficCar.angle);
+
+    ctx.fillStyle = 'rgba(0,0,0,.62)';
+    ctx.beginPath();
+    ctx.ellipse(-1, 5, 33, 19, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (trafficCar.type === 'truck') {
+      // Long refrigerated/cargo trailer with a separate cab, axles and safety markings.
+      ctx.fillStyle = '#090b10';
+      for (const axleX of [-37, -17, 25]) {
+        ctx.fillRect(axleX, -21, 11, 7);
+        ctx.fillRect(axleX, 14, 11, 7);
+      }
+      const trailerGradient = ctx.createLinearGradient(0, -16, 0, 16);
+      trailerGradient.addColorStop(0, '#f8fafc');
+      trailerGradient.addColorStop(0.48, '#cbd5e1');
+      trailerGradient.addColorStop(1, '#8794a2');
+      ctx.fillStyle = trailerGradient;
+      ctx.strokeStyle = 'rgba(255,255,255,.88)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-48, -13); ctx.lineTo(-44, -17); ctx.lineTo(9, -17); ctx.lineTo(15, -12);
+      ctx.lineTo(15, 12); ctx.lineTo(9, 17); ctx.lineTo(-44, 17); ctx.lineTo(-48, 13); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(70,84,98,.32)'; ctx.lineWidth = 1;
+      for (const seamX of [-34, -20, -6]) { ctx.beginPath(); ctx.moveTo(seamX, -13); ctx.lineTo(seamX, 13); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(34,48,61,.38)'; ctx.fillRect(-42, -7, 48, 2);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(-47, -11, 3, 5); ctx.fillRect(-47, 6, 3, 5);
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(-42, 13, 47, 2);
+
+      const cabGradient = ctx.createLinearGradient(0, -17, 0, 17);
+      cabGradient.addColorStop(0, '#ffffff');
+      cabGradient.addColorStop(0.2, trafficCar.paint);
+      cabGradient.addColorStop(1, '#243041');
+      ctx.fillStyle = cabGradient;
+      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(15, -15); ctx.lineTo(23, -18); ctx.lineTo(38, -17); ctx.lineTo(45, -11);
+      ctx.lineTo(49, -6); ctx.lineTo(49, 6); ctx.lineTo(45, 11); ctx.lineTo(38, 17);
+      ctx.lineTo(23, 18); ctx.lineTo(15, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(10,25,40,.94)';
+      ctx.beginPath(); ctx.moveTo(28, -12); ctx.lineTo(38, -11); ctx.lineTo(43, -6); ctx.lineTo(43, 6); ctx.lineTo(38, 11); ctx.lineTo(28, 12); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(220,240,255,.55)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(30, -10); ctx.lineTo(38, -9); ctx.stroke();
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(46, -10, 4, 5); ctx.fillRect(46, 5, 4, 5);
+      ctx.fillStyle = 'rgba(255,245,205,.95)'; ctx.fillRect(48, -10, 2, 4); ctx.fillRect(48, 6, 2, 4);
+      ctx.fillStyle = '#293241'; ctx.fillRect(46, -4, 3, 8);
+      ctx.restore();
+      continue;
+    }
+
+    ctx.fillStyle = '#07090d';
+    ctx.fillRect(-21, -16, 11, 5);
+    ctx.fillRect(10, -16, 11, 5);
+    ctx.fillRect(-21, 11, 11, 5);
+    ctx.fillRect(10, 11, 11, 5);
+
+    const carGradient = ctx.createLinearGradient(0, -15, 0, 15);
+    carGradient.addColorStop(0, '#fff3d4');
+    carGradient.addColorStop(0.18, trafficCar.paint);
+    carGradient.addColorStop(0.78, trafficCar.paint);
+    carGradient.addColorStop(1, '#182231');
+    ctx.fillStyle = carGradient;
+    ctx.strokeStyle = 'rgba(255,255,255,.88)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-29, -9);
+    ctx.lineTo(-23, -15);
+    ctx.lineTo(15, -15);
+    ctx.lineTo(26, -9);
+    ctx.lineTo(30, -5);
+    ctx.lineTo(30, 5);
+    ctx.lineTo(26, 9);
+    ctx.lineTo(15, 15);
+    ctx.lineTo(-23, 15);
+    ctx.lineTo(-29, 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(5,14,25,.97)';
+    ctx.beginPath();
+    ctx.moveTo(-12, -10);
+    ctx.lineTo(12, -10);
+    ctx.lineTo(20, -6);
+    ctx.lineTo(22, 6);
+    ctx.lineTo(12, 10);
+    ctx.lineTo(-12, 10);
+    ctx.lineTo(-17, 5);
+    ctx.lineTo(-17, -5);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(230,245,255,.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(-9, -9); ctx.lineTo(11, -9); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.26)';
+    ctx.fillRect(-22, -11, 28, 1.5);
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(-5, -14, 8, 3); ctx.fillRect(-5, 11, 8, 3);
+
+    ctx.fillStyle = 'rgba(255,244,198,.98)';
+    ctx.fillRect(24, -9, 5, 5); ctx.fillRect(24, 4, 5, 5);
+    ctx.fillStyle = 'rgba(255,34,51,.98)';
+    ctx.fillRect(-28, -9, 4, 6); ctx.fillRect(-28, 3, 4, 6);
+    ctx.restore();
+  }
+}
+
 let rainParticles = [];
 function updateRainParticles(count) {
   rainParticles = [];
@@ -7277,6 +7648,7 @@ updateMusicButtons();
 
 let startTime = Date.now();
 let gameMode = 'endless';
+let incomingTrafficMode = false;
 let timeAttackState = 'idle';
 let timeAttackStartAt = 0;
 let timeAttackPausedMs = 0;
@@ -7290,7 +7662,8 @@ let timeAttackGhost = null;
 
 function loadTimeAttackGhost() {
   try {
-    const saved = JSON.parse(localStorage.getItem('zen-drift-time-attack-ghost'));
+    const ghostKey = incomingTrafficMode ? 'zen-drift-time-attack-traffic-ghost' : 'zen-drift-time-attack-ghost';
+    const saved = JSON.parse(localStorage.getItem(ghostKey));
     if (
       saved &&
       saved.v === 1 &&
@@ -7674,6 +8047,7 @@ document.getElementById("touch-music")?.addEventListener("click", cycleMusic);
 
 function restartCar(notifyServer = true) {
   autoDriveEnabled = false;
+  resetIncomingTraffic();
   clearDrivingKeys();
   updateAutoDriveButtons();
 
@@ -8082,14 +8456,21 @@ function loop(frameTime) {
       const remaining = timeAttackStartAt - Date.now();
       if (remaining > 0) {
         updateRaceStatus('GET READY • ' + Math.ceil(remaining / 1000), true);
-        return;
+        // Keep rendering the reset car at the grid during the countdown.
+        // Key input is gated in keydown so held keys are not repeatedly erased.
+        tiltSteeringInput = 0;
+        if (autoDriveEnabled) {
+          autoDriveEnabled = false;
+          updateAutoDriveButtons();
+        }
+      } else {
+        timeAttackState = 'racing';
+        timeAttackStartAt = Date.now();
+        timeAttackPausedMs = 0;
+        updateRaceStatus('GO! • CHECKPOINTS 0/3', true);
       }
-      timeAttackState = 'racing';
-      timeAttackStartAt = Date.now();
-      timeAttackPausedMs = 0;
-      updateRaceStatus('GO! • CHECKPOINTS 0/3', true);
     }
-    if (timeAttackState !== 'racing') return;
+    if (!['countdown', 'racing'].includes(timeAttackState)) return;
   }
 
   let minDist = Infinity;
@@ -8343,6 +8724,8 @@ function loop(frameTime) {
   }
   car.x += car.vx * frameScale;
   car.y += car.vy * frameScale;
+
+  updateIncomingTraffic(frameScale);
 
   // Accumulate distance in kilometers (km)
   if (car.speed > 0.05) {
@@ -8680,6 +9063,8 @@ function loop(frameTime) {
     }
     drawLushTree(ctx, tree, inHeadlights, distToCar, beamDiff);
   }
+
+  drawIncomingTraffic();
 
   // Mud Clods
   for (let i = mudParticles.length - 1; i >= 0; i--) {

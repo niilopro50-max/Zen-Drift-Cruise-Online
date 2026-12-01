@@ -1,4 +1,4 @@
-const CACHE_NAME = "zen-cruise-v14";
+const CACHE_NAME = "zen-cruise-v15";
 
 const APP_FILES = [
   "/",

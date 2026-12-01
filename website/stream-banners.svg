@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="topPanel" x1="0" y1="0" x2="0.9" y2="1">
+      <stop stop-color="#100c0bf7"/><stop offset=".46" stop-color="#17100ef2"/><stop offset="1" stop-color="#0c0a0ced"/>
+    </linearGradient>
+    <linearGradient id="bottomPanel" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#0b090bf8"/><stop offset=".52" stop-color="#17100ff4"/><stop offset="1" stop-color="#0d0a0bf0"/>
+    </linearGradient>
+    <linearGradient id="hotMetal" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffe1b5"/><stop offset=".21" stop-color="#ffae59"/><stop offset=".58" stop-color="#ff7629"/><stop offset="1" stop-color="#c83215"/>
+    </linearGradient>
+    <linearGradient id="edgeLight" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#ff7a2200"/><stop offset=".15" stop-color="#ff8536"/><stop offset=".49" stop-color="#ffe2bd"/><stop offset=".83" stop-color="#ff8536"/><stop offset="1" stop-color="#ff7a2200"/>
+    </linearGradient>
+    <linearGradient id="cta" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffd497"/><stop offset=".38" stop-color="#ff9c42"/><stop offset="1" stop-color="#ed5b22"/>
+    </linearGradient>
+    <pattern id="microGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#ffb277" stroke-opacity=".07" stroke-width="1"/>
+      <circle cx="2" cy="2" r="1.4" fill="#ffb277" fill-opacity=".18"/>
+    </pattern>
+    <mask id="gameplayWindow">
+      <rect width="1080" height="1920" fill="#fff"/>
+      <rect x="0" y="580" width="1080" height="760" fill="#000"/>
+    </mask>
+    <filter id="softGlow" x="-50%" y="-500%" width="200%" height="1100%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="markGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="13" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="panelShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".62"/></filter>
+  </defs>
+
+  <!-- Dark orange studio backdrop with a transparent gameplay window. -->
+  <rect x="0" y="246" width="1080" height="1398" fill="#08090c" mask="url(#gameplayWindow)"/>
+  <path d="M0 510 280 246H470L0 690ZM1080 520 790 246H640L1080 700ZM0 1510 270 1644H420L0 1420ZM1080 1500 820 1644H660L1080 1390Z" fill="#ff741f" fill-opacity=".12" mask="url(#gameplayWindow)"/>
+  <path d="M0 310H1080M0 1585H1080" stroke="#ff7a22" stroke-opacity=".34" stroke-width="2" mask="url(#gameplayWindow)"/>
+  <text x="540" y="552" text-anchor="middle" fill="#ffb577" font-family="Arial,sans-serif" font-size="17" font-weight="900" letter-spacing="5">GAMEPLAY EN VIVO</text>
+  <rect x="2" y="582" width="1076" height="756" fill="none" stroke="#ff8b35" stroke-opacity=".9" stroke-width="4"/>
+  <path d="M18 638V600Q18 600 56 600M1062 638V600Q1062 600 1024 600M18 1282V1320Q18 1320 56 1320M1062 1282V1320Q1062 1320 1024 1320" fill="none" stroke="#ffc078" stroke-width="6"/>
+
+  <!-- Upper brand panel; transparent canvas begins below it. -->
+  <path d="M0 0H1080V226L1046 246H780L754 230H332L309 246H36L0 222Z" fill="url(#topPanel)" filter="url(#panelShadow)"/>
+  <path d="M0 0H1080V226L1046 246H780L754 230H332L309 246H36L0 222Z" fill="url(#microGrid)" opacity=".48"/>
+  <path d="M0 222 36 246H309L332 230H754L780 246H1046L1080 226" fill="none" stroke="url(#edgeLight)" stroke-width="2.5"/>
+  <path d="M0 222 36 246H309L332 230H754L780 246H1046L1080 226" fill="none" stroke="#ff9a4b" stroke-opacity=".64" stroke-width="11" filter="url(#softGlow)"/>
+  <path d="M44 23H1036" stroke="#fff2df" stroke-opacity=".13"/>
+  <path d="M68 69h20m-10-10v20M1014 69h-20m10-10v20" stroke="#ffb46b" stroke-opacity=".75" stroke-width="2"/>
+
+  <!-- Emblem -->
+  <circle cx="112" cy="126" r="56" fill="#ff782234" filter="url(#markGlow)"/>
+  <path d="M72 75h82l17 17v68l-17 17H72l-17-17V92z" fill="#17100e" stroke="url(#hotMetal)" stroke-width="2.5"/>
+  <path d="M84 91h58l13 13v42l-13 13H84l-13-13v-42z" fill="url(#hotMetal)"/>
+  <text x="113" y="139" text-anchor="middle" fill="#251207" font-family="Arial,sans-serif" font-size="31" font-weight="1000" letter-spacing="-4">ZD</text>
+  <path d="m88 149 25-43 11 19 12-19" fill="none" stroke="#fff1dc" stroke-opacity=".78" stroke-width="2"/>
+
+  <!-- Wordmark and short hook -->
+  <text x="205" y="80" fill="#ffb577" font-family="Arial,sans-serif" font-size="16" font-weight="800" letter-spacing="5.2">ZEN DRIFT CRUISE · LIVE SESSION</text>
+  <text x="201" y="143" fill="#fff8f1" font-family="Arial,sans-serif" font-size="52" font-weight="950" letter-spacing="1.8">ZEN DRIFT</text>
+  <text x="493" y="143" fill="url(#hotMetal)" font-family="Arial,sans-serif" font-size="52" font-weight="950" letter-spacing="1.8">CRUISE</text>
+  <path d="M205 161H604" stroke="#ff9a4b" stroke-opacity=".78" stroke-width="2"/>
+  <text x="205" y="190" fill="#e7d7ca" font-family="Arial,sans-serif" font-size="15" font-weight="600" letter-spacing="1.7">SIGUE LAS CURVAS. ENCUENTRA TU RITMO.</text>
+
+  <!-- Online callout -->
+  <path d="M758 63h279v111l-19 19H758z" fill="#0a090bd9" stroke="#ff9a4b" stroke-opacity=".48" stroke-width="1.5"/>
+  <circle cx="786" cy="93" r="5" fill="#a5f2bc"/>
+  <circle cx="786" cy="93" r="12" fill="#89efb033"/>
+  <text x="809" y="99" fill="#a5f2bc" font-family="Arial,sans-serif" font-size="13" font-weight="900" letter-spacing="2.5">JUGABLE AHORA</text>
+  <text x="784" y="131" fill="#fff8f1" font-family="Arial,sans-serif" font-size="18" font-weight="800">GRATIS EN TU NAVEGADOR</text>
+  <text x="784" y="155" fill="#d0bdb0" font-family="Arial,sans-serif" font-size="12" letter-spacing=".7">Sin descargas · Entra y conduce</text>
+
+  <!-- Lower action panel -->
+  <path d="M0 1668 36 1644H322L347 1660H746L771 1644H1044L1080 1668V1920H0Z" fill="url(#bottomPanel)" filter="url(#panelShadow)"/>
+  <path d="M0 1668 36 1644H322L347 1660H746L771 1644H1044L1080 1668" fill="none" stroke="url(#edgeLight)" stroke-width="2.5"/>
+  <path d="M0 1668 36 1644H322L347 1660H746L771 1644H1044L1080 1668" fill="none" stroke="#ff9a4b" stroke-opacity=".7" stroke-width="12" filter="url(#softGlow)"/>
+  <path d="M0 1892H1080" stroke="#ff9a4b" stroke-opacity=".32"/>
+  <path d="M0 1906H1080" stroke="#fff2df" stroke-opacity=".09"/>
+  <path d="M41 1700H1039V1878H41Z" fill="url(#microGrid)" opacity=".35"/>
+  <path d="M67 1730v92m946-92v92" stroke="#ffb46b" stroke-opacity=".55" stroke-width="2"/>
+
+  <text x="100" y="1734" fill="#ffb577" font-family="Arial,sans-serif" font-size="15" font-weight="900" letter-spacing="4.6">MONTAÑA · ATARDECER · DRIFT</text>
+  <text x="96" y="1805" fill="#fff8f1" font-family="Arial,sans-serif" font-size="43" font-weight="950" letter-spacing="-.5">TU PRÓXIMA CURVA</text>
+  <text x="98" y="1850" fill="#fff8f1" font-family="Arial,sans-serif" font-size="43" font-weight="950" letter-spacing="-.5">EMPIEZA AQUÍ.</text>
+
+  <path d="M732 1741h276v82l-19 19H751l-19-19z" fill="#ff782229" filter="url(#markGlow)"/>
+  <path d="M743 1736h276v82l-19 19H762l-19-19z" fill="url(#cta)" stroke="#ffe0b7" stroke-width="2"/>
+  <path d="M755 1748h252v58l-13 13H768l-13-13z" fill="none" stroke="#fff1d9" stroke-opacity=".45"/>
+  <text x="881" y="1786" text-anchor="middle" fill="#281408" font-family="Arial,sans-serif" font-size="19" font-weight="950" letter-spacing="2.4">JUEGA AHORA</text>
+  <text x="881" y="1807" text-anchor="middle" fill="#532410" font-family="Arial,sans-serif" font-size="14" font-weight="900">↗</text>
+  <text x="881" y="1865" text-anchor="middle" fill="#dbc9bb" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="1.1">zen-drift-cruise-online.onrender.com</text>
+</svg>

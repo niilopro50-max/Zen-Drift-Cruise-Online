@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zen Drift Cruise · Stream Practice</title>
+<style>
+  :root { color-scheme: dark; --bg:#09090d; --panel:#111219; --edge:#262832; --muted:#8c909f; --orange:#ff7a22; --mint:#8de8c0; }
+  * { box-sizing:border-box }
+  body { margin:0; min-height:100vh; color:#f6f6fa; background:radial-gradient(ellipse at 18% 4%,#30170e 0,transparent 40%),var(--bg); font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+  button,input { font:inherit }
+  .shell { width:100%; height:100vh; margin:auto; padding:0; overflow:hidden; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:18px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .mark { width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#ff9c48,#e64a12);box-shadow:0 8px 28px #f65b1d3b;font-size:22px }
+  .eyebrow { color:#ff9b5b; text-transform:uppercase; letter-spacing:.18em; font-size:10px; font-weight:800 }
+  h1 { font-size:18px; margin:1px 0 0; letter-spacing:-.02em }
+  .demo-pill { color:#ffc08b; background:#ff7a2215;border:1px solid #ff7a2240;padding:8px 12px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.08em }
+  header { display:none }
+  .stage { height:100vh;position:relative;display:block;overflow:hidden;isolation:isolate;background:#07080d }
+  .game-card { position:absolute;z-index:1;inset:9.5% 2.2% 12.5%;border:1px solid #ff8b4c61;border-radius:clamp(12px,2vw,24px);background:#08080c;overflow:hidden;box-shadow:0 0 45px #ff76221a }
+  .side-card { position:absolute;z-index:5;right:4%;bottom:14%;width:clamp(140px,16vw,230px);padding:0;border:0;background:transparent;overflow:visible;box-shadow:none;pointer-events:none }
+  .promo-top,.promo-bottom { position:absolute;z-index:8;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px clamp(18px,4.5vw,64px);pointer-events:none }
+  .promo-top { top:0;height:9.5%;min-height:68px;background:linear-gradient(180deg,#08090ef7 0%,#08090edb 66%,transparent 100%);border-bottom:1px solid #ff8a3c42 }
+  .promo-brand { display:flex;align-items:center;gap:12px;min-width:0 }
+  .promo-mark { width:clamp(38px,4.2vw,54px);height:clamp(38px,4.2vw,54px);display:grid;place-items:center;border:1px solid #ffb07688;border-radius:15px;background:linear-gradient(145deg,#ff9639,#df4319);color:#1b100b;font-weight:1000;font-size:clamp(12px,1.5vw,17px);letter-spacing:-.08em;box-shadow:0 0 26px #ff672e55 }
+  .promo-brand-copy { display:grid;gap:3px;min-width:0 }
+  .promo-brand-copy small,.promo-url-label { color:#ffb17b;font-size:clamp(8px,.82vw,11px);font-weight:900;letter-spacing:.2em;text-transform:uppercase }
+  .promo-brand-copy strong { overflow:hidden;color:#fff8f0;font-size:clamp(13px,1.6vw,20px);font-weight:950;letter-spacing:.08em;text-overflow:ellipsis;white-space:nowrap }
+  .promo-link { display:grid;justify-items:end;gap:4px;text-align:right }
+  .promo-link strong { color:#fff;font-size:clamp(10px,1.2vw,15px);letter-spacing:.02em }
+  .promo-link span { color:#ffd0a7;font-size:clamp(9px,1vw,12px);font-weight:700 }
+  .promo-bottom { bottom:0;min-height:12.5%;background:linear-gradient(0deg,#08090efb 0%,#08090eeb 70%,transparent 100%);border-top:1px solid #ff8a3c42 }
+  .promo-bottom:before { position:absolute;top:0;left:4.5%;right:4.5%;height:2px;background:linear-gradient(90deg,transparent,#ff7a22,#ffd08c,#ff7a22,transparent);content:"";filter:drop-shadow(0 0 8px #ff7622) }
+  .promo-bottom-copy { display:grid;gap:4px;min-width:0 }
+  .promo-bottom-copy small { color:#ffb17b;font-size:clamp(8px,.85vw,11px);font-weight:900;letter-spacing:.21em;text-transform:uppercase }
+  .promo-bottom-copy strong { color:#fff8f0;font-size:clamp(13px,1.8vw,22px);font-weight:900;letter-spacing:-.02em }
+  .promo-cta { display:grid;justify-items:end;gap:5px;flex-shrink:0 }
+  .promo-cta b { padding:10px clamp(12px,2.2vw,24px);border:1px solid #ffc18e;border-radius:999px;background:linear-gradient(100deg,#ff8b32,#ffc477);color:#231108;font-size:clamp(9px,1.1vw,14px);font-weight:950;letter-spacing:.09em;text-transform:uppercase;box-shadow:0 0 25px #ff672e46 }
+  .promo-cta span { color:#bdb6b0;font-size:clamp(8px,.78vw,10px);letter-spacing:.06em }
+  .card-head { display:none }
+  .card-head strong { font-size:12px;letter-spacing:.12em;text-transform:uppercase }
+  .status { display:flex;align-items:center;gap:7px;color:#a2a4af;font-size:11px }
+  .dot { width:7px;height:7px;border-radius:50%;background:#ff9a4d;box-shadow:0 0 12px #ff9a4d88 }
+  .game-frame { width:100%;height:100%;min-height:0;background:#060609 }
+  iframe { width:100%;height:100%;border:0;background:#08080c }
+  .side-card { padding:17px;display:flex;flex-direction:column;gap:14px }
+  .mascot-box { min-height:0;height:clamp(150px,21vh,230px);position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border:1px solid #ffffff2b;border-radius:22px;background:radial-gradient(ellipse at 50% 76%,#ff7b2340,transparent 62%),linear-gradient(155deg,#17161ce8,#111116e8);box-shadow:0 16px 48px #0009;backdrop-filter:blur(8px) }
+  .halo { position:absolute;width:78%;aspect-ratio:1;border:1px solid #ff8a3c55;border-radius:50%;box-shadow:0 0 38px #ff6c2022,inset 0 0 25px #ff6c2012;animation:pulse 3.3s ease-in-out infinite }
+  .fox { width:82%;height:88%;z-index:1;filter:drop-shadow(0 14px 20px #0008);animation:bob 2.8s ease-in-out infinite }
+  .speech { position:absolute;top:15px;left:16px;right:16px;z-index:2;padding:10px 12px;border-radius:14px 14px 14px 4px;background:#f5f3ef;color:#25232a;font-size:12px;font-weight:700;box-shadow:0 8px 25px #0004;min-height:40px;transition:transform .2s,opacity .2s }
+  .speech::after { content:"";position:absolute;left:13px;bottom:-7px;width:13px;height:13px;background:#f5f3ef;transform:rotate(45deg);border-radius:2px }
+  .mascot-name { position:absolute;bottom:10px;z-index:2;color:#ffd0a8;font-size:10px;text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-shadow:0 2px 10px #000 }
+  .telemetry,.learning,.chat-section,.note { display:none!important }
+  .telemetry { display:grid;grid-template-columns:repeat(3,1fr);gap:8px }
+  .metric { padding:10px;border-radius:13px;background:#ffffff06;border:1px solid #ffffff0c }
+  .metric span { display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.12em }
+  .metric b { display:block;margin-top:4px;font-size:14px;font-variant-numeric:tabular-nums }
+  .section-title { display:flex;align-items:center;justify-content:space-between;color:#aeb1bf;text-transform:uppercase;letter-spacing:.12em;font-size:10px;font-weight:800;margin:1px 0 8px }
+  .small-tag { color:#a2a4af;font-size:9px;letter-spacing:.04em;text-transform:none;font-weight:600 }
+  .chat-list { display:flex;flex-direction:column;gap:7px;max-height:180px;overflow:auto;min-height:76px }
+  .chat-item { background:#ffffff05;border:1px solid #ffffff0b;border-radius:11px;padding:8px 10px;animation:arrive .25s ease-out }
+  .chat-item strong { color:#ffab6c;font-size:10px;margin-right:6px }
+  .chat-item span { color:#e4e3e8;font-size:11px;overflow-wrap:anywhere }
+  .chat-tools { display:flex;gap:7px }
+  .chat-input { min-width:0;flex:1;background:#090a0e;border:1px solid #2b2d38;border-radius:11px;padding:10px 11px;color:white;outline:none }
+  .chat-input:focus { border-color:#ff8a3c88 }
+  .send,.sample { border:1px solid #ff8a3c55;background:#ff7a2217;color:#ffd0a8;border-radius:11px;padding:9px 12px;font-weight:700;cursor:pointer }
+  .send:hover,.sample:hover { background:#ff7a2230 }
+  .sample-row { display:flex;flex-wrap:wrap;gap:7px;margin-top:8px }
+  .sample { padding:7px 9px;font-size:10px;border-color:#ffffff13;background:#ffffff07;color:#c7c7d0 }
+  .note { color:#888b99;font-size:10px;line-height:1.5;border-top:1px solid #ffffff0c;padding-top:11px }
+  .learning { padding:11px 12px;border:1px solid #ffffff0c;border-radius:13px;background:#ffffff05 }
+  .learning-top { display:flex;justify-content:space-between;align-items:center;gap:8px }
+  .learning b { display:block;font-size:11px }.learning small {color:#898c9b;font-size:9px}
+  .learning .chip {font-size:9px;color:#b7e7d1;background:#62ce9b17;border:1px solid #62ce9b36;border-radius:99px;padding:5px 8px}
+  .learning-meter { height:5px;background:#ffffff12;border-radius:99px;margin-top:10px;overflow:hidden }
+  .learning-meter i { display:block;height:100%;width:50%;background:linear-gradient(90deg,#ff9e50,#a7eccb);border-radius:99px;transition:width .5s ease }
+  .learning-caption { display:flex;justify-content:space-between;color:#898c9b;font-size:9px;margin-top:5px }
+  @keyframes bob { 0%,100%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-8px) rotate(1deg)} }
+  @keyframes pulse { 0%,100%{transform:scale(.98);opacity:.7} 50%{transform:scale(1.04);opacity:1} }
+  @keyframes arrive { from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)} }
+  @media(max-width:900px){.side-card{right:3%;bottom:14%;width:clamp(135px,20vw,190px)}.mascot-box{height:clamp(145px,20vh,190px)}.speech{font-size:10px;padding:8px 10px}.promo-top,.promo-bottom{padding-right:3.5%;padding-left:3.5%}}
+  @media(max-width:560px){.stage{min-height:100dvh;height:100dvh}.game-card{inset:10% 1.5% 13%;border-radius:12px}.side-card{right:2.5%;bottom:14%;width:clamp(118px,33vw,155px)}.mascot-box{height:clamp(128px,17vh,160px);border-radius:15px}.speech{top:8px;left:8px;right:8px;font-size:9px;padding:6px 8px;min-height:32px}.mascot-name{font-size:8px;bottom:6px}.promo-top{height:10%;min-height:60px;gap:8px;padding-right:12px;padding-left:12px}.promo-bottom{min-height:13%;gap:8px;padding-right:12px;padding-left:12px}.promo-brand{gap:8px}.promo-mark{width:36px;height:36px;border-radius:11px}.promo-brand-copy small,.promo-url-label{letter-spacing:.1em}.promo-brand-copy strong{font-size:12px;letter-spacing:.03em}.promo-link{max-width:47%}.promo-link strong{font-size:9px}.promo-link span{font-size:8px}.promo-bottom-copy strong{font-size:12px}.promo-bottom-copy small{font-size:8px;letter-spacing:.1em}.promo-cta b{padding:8px 10px;font-size:8px}.promo-cta span{font-size:7px}}
+  /* TikTok portrait composition: keep the whole scene in a 9:16 safe area,
+     with deliberate ad panels above and below the playable road. */
+  .stage { width:min(100vw,56.25vh);height:100vh;margin:0 auto;background:
+    radial-gradient(ellipse at 50% 7%,#68260e88 0,transparent 32%),
+    linear-gradient(180deg,#130d0c 0%,#07080d 30%,#09090d 72%,#160b08 100%); }
+  .game-card { inset:16% 3% 16%;border:1px solid #ff9b5b88;border-radius:20px;box-shadow:0 0 42px #ff762224,0 20px 70px #000a; }
+  /* A real ad treatment: bold product name above the driving, clear action below. */
+  .promo-top,.promo-bottom { left:0;right:0;padding-left:6%;padding-right:6%; }
+  .promo-top { top:0;height:15%;min-height:0;display:grid;grid-template-columns:1fr;align-content:center;justify-items:center;gap:8px;
+    background:radial-gradient(ellipse at 50% -5%,#ff762e55,transparent 65%),linear-gradient(145deg,#171116 0%,#090a10 78%);border-bottom:1px solid #ff9a5b88; }
+  .promo-top:after { content:"";position:absolute;bottom:0;left:16%;width:68%;height:2px;
+    background:linear-gradient(90deg,transparent,#ff6427,#ffd08e,#ff6427,transparent);box-shadow:0 0 16px #ff6427aa; }
+  .promo-brand { width:100%;display:grid;justify-items:center;gap:3px; }
+  .promo-mark { display:none; }
+  .promo-brand-copy { display:contents; }
+  .promo-brand-copy small { order:0;display:flex;align-items:center;gap:8px;font-size:clamp(8px,1.05vw,12px);letter-spacing:.28em; }
+  .promo-brand-copy small:before { content:"";width:6px;height:6px;border-radius:50%;background:#ffc17a;box-shadow:0 0 10px #ff7622; }
+  .promo-brand-copy strong { order:1;overflow:visible;font-size:clamp(23px,3.5vw,42px);line-height:.98;letter-spacing:.015em;text-align:center;text-shadow:0 3px 0 #8f311a,0 0 26px #ff641f66; }
+  .promo-brand-copy strong em { color:#ff8738;font-style:italic; }
+  .promo-link { width:100%;display:flex;align-items:center;justify-content:center;gap:8px;max-width:none;text-align:center; }
+  .promo-link .promo-url-label { font-size:clamp(7px,.78vw,9px);letter-spacing:.14em; }
+  .promo-link strong { padding:5px 11px;border:1px solid #ffb07650;border-radius:999px;background:#ff762215;color:#fff3e7;font-size:clamp(8px,.95vw,11px);line-height:1.2;white-space:nowrap; }
+  .promo-link span { display:none; }
+  .promo-bottom { bottom:0;min-height:15%;display:flex;gap:12px;align-items:center;
+    background:radial-gradient(ellipse at 5% 110%,#ff772644,transparent 58%),linear-gradient(120deg,#191014 0%,#0b0b10 75%);border-top:1px solid #ff9a5b88; }
+  .promo-bottom:before { left:12%;right:12%;height:2px; }
+  .promo-bottom-copy { gap:6px; }
+  .promo-bottom-copy small { font-size:clamp(8px,.9vw,11px);letter-spacing:.18em; }
+  .promo-bottom-copy strong { max-width:330px;font-size:clamp(17px,2.2vw,27px);line-height:1.05;letter-spacing:-.035em; }
+  .promo-bottom-copy:after { content:"ZEN-DRIFT-CRUISE-ONLINE.ONRENDER.COM";color:#b8abb0;font-size:clamp(7px,.75vw,9px);letter-spacing:.08em;overflow-wrap:anywhere; }
+  .promo-cta { gap:7px; }
+  .promo-cta b { padding:14px 18px;border-radius:12px;font-size:clamp(9px,1.1vw,13px);letter-spacing:.09em;text-align:center;box-shadow:0 7px 24px #ff672e55; }
+  .promo-cta span { font-size:8px; }
+  .side-card { right:5%;bottom:18%;width:clamp(112px,28%,150px);padding:0; }
+  .mascot-box { height:clamp(118px,16vh,150px);border-radius:17px; }
+  .speech { top:8px;left:8px;right:8px;font-size:9px;padding:7px 9px; }
+  .mascot-name { bottom:7px;font-size:8px; }
+  @media(max-width:560px){
+    .promo-top { gap:6px;padding-right:4%;padding-left:4%; }
+    .promo-brand-copy small { font-size:7px;letter-spacing:.18em; }
+    .promo-brand-copy strong { font-size:clamp(20px,6vw,27px);letter-spacing:-.015em; }
+    .promo-link { gap:5px; }
+    .promo-link .promo-url-label { font-size:7px;letter-spacing:.1em; }
+    .promo-link strong { padding:4px 8px;font-size:8px; }
+    .promo-bottom { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding-right:4%;padding-left:4%; }
+    .promo-bottom-copy { gap:4px; }
+    .promo-bottom-copy small { font-size:7px;letter-spacing:.11em; }
+    .promo-bottom-copy strong { max-width:none;font-size:clamp(15px,4.4vw,20px);white-space:nowrap; }
+    .promo-bottom-copy:after { font-size:6px;letter-spacing:.035em; }
+    .promo-cta b { padding:10px 11px;font-size:8px;white-space:nowrap; }
+    .promo-cta span { font-size:7px;white-space:nowrap; }
+  }
+  @media(max-height:700px){.promo-top{height:15%;}.promo-bottom{min-height:15%;}.game-card{inset:16% 3% 16%;}.side-card{bottom:18%;width:clamp(100px,27%,132px)}.mascot-box{height:110px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand"><div class="mark" aria-hidden="true">🏁</div><div><div class="eyebrow">Zen Drift Cruise</div><h1>Stream Practice</h1></div></div>
+    <div class="demo-pill">LOCAL DEMO · NOT LIVE</div>
+  </header>
+  <main class="stage">
+    <section class="game-card" aria-label="Vista del juego">
+      <div class="card-head"><strong>Gameplay</strong><div class="status"><i class="dot"></i><span>Práctica local</span></div></div>
+      <div class="game-frame"><iframe id="game-frame" title="Zen Drift Cruise · AutoDrive seco de práctica" allow="autoplay; fullscreen"></iframe></div>
+    </section>
+    <div class="promo-top" aria-label="Promoción superior de Zen Drift Cruise">
+      <div class="promo-brand"><div class="promo-mark" aria-hidden="true">ZD</div><div class="promo-brand-copy"><small>Tu nuevo juego de drift</small><strong>ZEN DRIFT <em>CRUISE</em></strong></div></div>
+      <div class="promo-link"><span class="promo-url-label">JUEGA GRATIS · SIN DESCARGAS</span><strong>zen-drift-cruise-online.onrender.com</strong><span>Sin descargas</span></div>
+    </div>
+    <aside class="side-card" aria-label="Mascota y chat de prueba">
+      <div class="mascot-box">
+        <div class="halo"></div>
+        <div class="speech" id="speech" aria-live="polite">¡Hola! Estoy calentando ruedas. ¿Qué reto hacemos?</div>
+        <svg class="fox" viewBox="0 0 180 210" role="img" aria-label="Kumo, zorro piloto de Zen Drift Cruise">
+          <defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffbd70"/><stop offset="1" stop-color="#e65d27"/></linearGradient><linearGradient id="helmet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff933e"/><stop offset="1" stop-color="#ad3519"/></linearGradient></defs>
+          <ellipse cx="90" cy="190" rx="47" ry="11" fill="#0007"/>
+          <path d="M49 65 28 8q-3-8 7-4l42 30M130 65l22-56q4-7 8 1l-2 62" fill="url(#fur)" stroke="#9c3c1d" stroke-width="4" stroke-linejoin="round"/>
+          <path d="m49 42 20 9-21 6M131 42l-20 9 21 6" fill="#fff0d5"/>
+          <path d="M44 75q0-43 46-43t46 43v47q0 43-46 50-46-7-46-50z" fill="url(#fur)" stroke="#9b3e20" stroke-width="4"/>
+          <path d="M53 113q37 20 74 0v28q-34 29-74 0z" fill="#fff1dc"/>
+          <path d="M39 80q5-51 51-51t51 51l-15 12q-36-18-72 0z" fill="url(#helmet)" stroke="#53271e" stroke-width="4"/>
+          <path d="M49 72q41-21 82 0l-5 25q-37-13-72 0z" fill="#172331" stroke="#ffc580" stroke-width="3"/>
+          <path d="M60 75q29-14 57-5" fill="none" stroke="#b8efff" stroke-opacity=".8" stroke-width="4" stroke-linecap="round"/>
+          <path d="M52 119q15-12 29 0M99 119q15-12 29 0" fill="none" stroke="#51332f" stroke-width="4" stroke-linecap="round"/>
+          <path d="M84 134q6-7 12 0-1 8-6 8t-6-8" fill="#5c2925"/><path d="M90 143q-8 9-15 1M90 143q8 9 15 1" fill="none" stroke="#8a3d2d" stroke-width="3" stroke-linecap="round"/>
+          <path d="M52 164q38 18 76 0l15 30H37z" fill="#202631" stroke="#ff913f" stroke-width="4"/><path d="m70 171 20 7 20-7-5 20H75z" fill="#f6f2e9"/><path d="M83 182h14l-7 10z" fill="#ef6329"/>
+          <path d="M51 185 31 199M129 185l20 14" stroke="#ffc578" stroke-width="10" stroke-linecap="round"/>
+        </svg>
+        <div class="mascot-name">Kumo · drift co-pilot</div>
+      </div>
+      <div class="telemetry" aria-label="Indicadores de práctica">
+        <div class="metric"><span>Velocidad</span><b id="speed-value">--</b></div>
+        <div class="metric"><span>Derrape</span><b id="drift-value">--</b></div>
+        <div class="metric"><span>Distancia</span><b id="distance-value">--</b></div>
+      </div>
+      <div class="learning">
+        <div class="learning-top"><div><b>Copiloto adaptativo · práctica local</b><small id="learning-state">Leyendo la conducción del AutoDrive…</small></div><span class="chip" id="learning-chip">APRENDIENDO</span></div>
+        <div class="learning-meter"><i id="learning-progress"></i></div>
+        <div class="learning-caption"><span id="target-label">Objetivo de derrape: 18°</span><span><b id="adjustment-count">0</b> ajustes</span></div>
+      </div>
+      <section class="chat-section">
+        <div class="section-title"><span>Chat de prueba</span><span class="small-tag">Las respuestas son demostrativas</span></div>
+        <div class="chat-list" id="chat-list" aria-live="polite"></div>
+        <form class="chat-tools" id="chat-form"><input class="chat-input" id="chat-input" maxlength="90" autocomplete="off" placeholder="Escribe una prueba…" aria-label="Mensaje de prueba"><button class="send" type="submit">Enviar</button></form>
+        <div class="sample-row"><button class="sample" data-message="¡haz drift en la próxima curva!">Pide drift</button><button class="sample" data-message="¿cómo va la carrera?">Pregunta</button><button class="sample" data-message="saludos desde Madrid">Saluda</button><button class="sample" data-message="¡cuidado con la curva!">Aviso</button></div>
+      </section>
+      <div class="note">El juego conduce en modo AutoDrive seco. Kumo ajusta con límites el estilo de derrape según los indicadores locales y las peticiones de prueba. El chat de TikTok todavía no está conectado; esta página no inicia ni transmite un LIVE.</div>
+    </aside>
+    <div class="promo-bottom" aria-label="Promoción inferior de Zen Drift Cruise">
+      <div class="promo-bottom-copy"><small>Entra en la carretera</small><strong>EL DRIFT TE ESPERA.</strong></div>
+      <div class="promo-cta"><b>JUEGA AHORA ↗</b><span>Gratis en tu navegador</span></div>
+    </div>
+  </main>
+</div>
+<script>
+const speech = document.querySelector('#speech');
+const list = document.querySelector('#chat-list');
+const input = document.querySelector('#chat-input');
+const gameFrame = document.querySelector('#game-frame');
+const tuningKey = 'zdc-stream-coach-v1';
+let targetDrift = 18;
+let driftBias = 1;
+let adjustments = 0;
+let lastAdaptAt = 0;
+let lastChatAt = 0;
+const clamp = (value,min,max)=>Math.max(min,Math.min(max,value));
+try {
+  const saved = JSON.parse(localStorage.getItem(tuningKey) || 'null');
+  if (saved && saved.version === 1) driftBias = clamp(Number(saved.bias) || 1, 0.65, 1.35);
+} catch (_) {}
+// Use the public online game itself, so the stream scene always shows the
+// version players actually see on the website.
+// Keep the game on this host so the preview can start AutoDrive and read its state.
+gameFrame.src = 'https://zen-drift-cruise-online.onrender.com/play?streamOverlay=1';
+const replies = [
+  [/más drift|mas drift|más derrape|mas derrape/i, '¡Subo un poco el objetivo de derrape y lo voy afinando con cada curva!'],
+  [/menos drift|menos derrape|suave|tranquil/i, 'He suavizado el derrape. Kumo seguirá ajustándolo con lo que marque el coche.'],
+  [/cuidado|choque|pared|frena|despacio/i, '¡Entendido! Bajo el objetivo de derrape para priorizar una trazada tranquila.'],
+  [/drift|derrape|curva/i, '¡A por una curva limpia! Kumo está midiendo el ángulo para ajustar el siguiente derrape.'],
+  [/cómo|como|carrera|va\?/i, 'Voy siguiendo la carretera. El panel me cuenta velocidad, derrape y distancia.'],
+  [/salud|hola|buenas|madrid/i, '¡Ey, qué bueno verte en la touge! Abróchate, que viene una curva.'],
+  [/.*/, '¡Te leo! Puedo ajustar el estilo si pides más derrape, menos derrape o una conducción suave.']
+];
+function clean(s){return String(s).replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,90)}
+function sendBias(){
+  try { gameFrame.contentWindow.postMessage({type:'zdc-stream-drift-bias',value:driftBias}, location.protocol === 'file:' ? '*' : location.origin); } catch (_) {}
+}
+function updateTarget(message){
+  if (/más drift|mas drift|más derrape|mas derrape/i.test(message)) targetDrift=clamp(targetDrift+4,8,30);
+  else if (/menos drift|menos derrape|suave|tranquil|cuidado|choque|pared|frena|despacio/i.test(message)) targetDrift=clamp(targetDrift-4,8,30);
+  document.querySelector('#target-label').textContent=`Objetivo de derrape: ${targetDrift}°`;
+}
+function submitMessage(raw, user='viewer_demo'){
+  const message=clean(raw); if(!message)return;
+  const now=Date.now(); if(now-lastChatAt<650)return; lastChatAt=now;
+  const row=document.createElement('div'); row.className='chat-item';
+  const name=document.createElement('strong'); name.textContent=clean(user).slice(0,24)||'viewer';
+  const body=document.createElement('span'); body.textContent=message;
+  row.append(name,body); list.append(row); list.scrollTop=list.scrollHeight;
+  const response=replies.find(([pattern])=>pattern.test(message))?.[1]||replies.at(-1)[1];
+  speech.textContent=response;
+  speech.style.transform='translateY(-3px)'; setTimeout(()=>speech.style.transform='',180);
+  updateTarget(message);
+  sendBias();
+}
+function readTelemetry(){
+  try {
+    const doc=gameFrame.contentDocument;
+    if(!doc) return null;
+    const speed=Number.parseFloat(doc.querySelector('#hud-speed')?.textContent || '0');
+    const drift=Number.parseFloat(doc.querySelector('#hud-drift')?.textContent || '0');
+    const distance=doc.querySelector('#hud-dist')?.textContent || '0.00 km';
+    const surface=doc.querySelector('#hud-surface')?.textContent || 'ASPHALT';
+    if(!Number.isFinite(speed)||!Number.isFinite(drift))return null;
+    const autoButton=doc.querySelector('#auto-drive-btn');
+    let autoOn=autoButton?.getAttribute('aria-pressed')==='true' || /AUTO DRIVE: ON/i.test(autoButton?.textContent || '');
+    if(!autoOn){
+      // Call the original game's own controls directly. The click-based fallback
+      // can race the preview's startup and leave the car stopped in Safari.
+      const game=gameFrame.contentWindow;
+      if(typeof game?.ZDCStreamStart==='function') game.ZDCStreamStart();
+      else if(typeof game?.setAutoDrive==='function') game.setAutoDrive(true);
+      autoOn=autoButton?.getAttribute('aria-pressed')==='true' || /AUTO DRIVE: ON/i.test(autoButton?.textContent || '');
+    }
+    return {speed,drift,distance,surface,autoOn};
+  } catch (_) { return null; }
+}
+function coachTick(){
+  const telemetry=readTelemetry();
+  if(telemetry){
+    document.querySelector('#speed-value').textContent=`${telemetry.speed} mph`;
+    document.querySelector('#drift-value').textContent=`${telemetry.drift}°`;
+    document.querySelector('#distance-value').textContent=telemetry.distance;
+    const now=Date.now();
+    if(!telemetry.autoOn){
+      document.querySelector('#learning-state').textContent='Activando el AutoDrive de práctica…';
+    } else if(telemetry.speed<2){
+      document.querySelector('#learning-state').textContent='AutoDrive activo · arrancando en la carretera seca';
+    } else if(now-lastAdaptAt>1300 && telemetry.speed>12){
+      // A small bounded feedback step keeps the practice car near its chosen
+      // drift angle. Mud always makes the coach reduce the slide target.
+      const mud=/mud/i.test(telemetry.surface);
+      const effectiveTarget=mud?Math.min(targetDrift,12):targetDrift;
+      const error=effectiveTarget-telemetry.drift;
+      if(Math.abs(error)>=2){
+        driftBias=clamp(driftBias+clamp(error*.004,-.025,.025),.65,1.35);
+        adjustments++;
+        lastAdaptAt=now;
+        sendBias();
+        try { localStorage.setItem(tuningKey,JSON.stringify({version:1,bias:driftBias})); } catch (_) {}
+        document.querySelector('#adjustment-count').textContent=String(adjustments);
+        document.querySelector('#learning-state').textContent=mud?'Reduciendo derrape al detectar barro':'Ajustando el AutoDrive según el ángulo observado';
+        document.querySelector('#learning-progress').style.width=`${Math.round(50+(driftBias-1)*100)}%`;
+      }
+    }
+  } else {
+    document.querySelector('#learning-state').textContent='Esperando a que cargue el coche de práctica';
+  }
+  requestAnimationFrame(()=>setTimeout(coachTick,450));
+}
+document.querySelector('#chat-form').addEventListener('submit',e=>{e.preventDefault();submitMessage(input.value);input.value='';input.focus()});
+document.querySelectorAll('[data-message]').forEach(button=>button.addEventListener('click',()=>submitMessage(button.dataset.message,`@${button.textContent.toLowerCase().replaceAll(' ','_')}`)));
+gameFrame.addEventListener('load',sendBias);
+submitMessage('¡hola Kumo!','@zen_fan');
+coachTick();
+</script>
+</body>
+</html>
