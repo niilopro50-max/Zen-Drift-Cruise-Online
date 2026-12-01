@@ -4899,9 +4899,10 @@ function formatKeyBinding(code) {
   return ({ ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: 'SPACE' })[code] || code.replace(/^Key/, '').replace(/^Digit/, '');
 }
 function isDrivingBinding(action, code) {
-  return keyBindings[action] === code || (
-    keyBindings[action] === DEFAULT_KEY_BINDINGS[action] && DEFAULT_KEY_ALIASES[action].includes(code)
-  );
+  // Keep the familiar arrow keys available even when a custom binding was
+  // saved on this device. Custom bindings remain active alongside them.
+  return keyBindings[action] === code || DEFAULT_KEY_BINDINGS[action] === code ||
+    DEFAULT_KEY_ALIASES[action].includes(code);
 }
 function renderKeyBindings() {
   document.querySelectorAll('[data-rebind]').forEach((button) => {
@@ -4991,15 +4992,18 @@ window.addEventListener('keydown', (e) => {
 
   const isDrivingKey = Object.keys(keyBindings).some((action) => isDrivingBinding(action, e.code));
   if (isDrivingKey) e.preventDefault();
-  if (autoDriveEnabled && isDrivingKey) {
+  const raceCountdown = gameMode === 'timeAttack' && timeAttackState === 'countdown';
+  if (!raceCountdown && autoDriveEnabled && isDrivingKey) {
     setAutoDrive(false);
   }
 
-  if (isDrivingBinding('up', e.code)) keys.up = true;
-  if (isDrivingBinding('down', e.code)) keys.down = true;
-  if (isDrivingBinding('left', e.code)) keys.left = true;
-  if (isDrivingBinding('right', e.code)) keys.right = true;
-  if (isDrivingBinding('handbrake', e.code)) keys.handbrake = true;
+  if (!raceCountdown) {
+    if (isDrivingBinding('up', e.code)) keys.up = true;
+    if (isDrivingBinding('down', e.code)) keys.down = true;
+    if (isDrivingBinding('left', e.code)) keys.left = true;
+    if (isDrivingBinding('right', e.code)) keys.right = true;
+    if (isDrivingBinding('handbrake', e.code)) keys.handbrake = true;
+  }
   if ((e.code === 'KeyP' || e.key === 'p' || e.key === 'P') && !e.repeat) {
     toggleSunset(true);
   }
@@ -8301,14 +8305,21 @@ function loop(frameTime) {
       const remaining = timeAttackStartAt - Date.now();
       if (remaining > 0) {
         updateRaceStatus('GET READY • ' + Math.ceil(remaining / 1000), true);
-        return;
+        // Keep rendering the reset car at the grid during the countdown.
+        // Key input is gated in keydown so held keys are not repeatedly erased.
+        tiltSteeringInput = 0;
+        if (autoDriveEnabled) {
+          autoDriveEnabled = false;
+          updateAutoDriveButtons();
+        }
+      } else {
+        timeAttackState = 'racing';
+        timeAttackStartAt = Date.now();
+        timeAttackPausedMs = 0;
+        updateRaceStatus('GO! • CHECKPOINTS 0/3', true);
       }
-      timeAttackState = 'racing';
-      timeAttackStartAt = Date.now();
-      timeAttackPausedMs = 0;
-      updateRaceStatus('GO! • CHECKPOINTS 0/3', true);
     }
-    if (timeAttackState !== 'racing') return;
+    if (!['countdown', 'racing'].includes(timeAttackState)) return;
   }
 
   let minDist = Infinity;
