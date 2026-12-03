@@ -7,7 +7,7 @@ put a `service_role` key in the browser or in this repository.
 1. Create a Supabase project.
 2. In **SQL Editor**, run `game_saves.sql`.
 3. Run `manual-cloud-save.sql` to enforce the 5-minute manual-save limit on the server, including across devices.
-4. To enable public Time Attack and Endless rankings, also run `leaderboard.sql`. Signed-in players' driver names and scores are shared by default. Players can turn sharing off under **Settings → Online Leaderboard**; switching it off while signed in removes their entries.
+4. To enable public Time Attack and Endless rankings, also run `leaderboard.sql`. It creates the standard boards and separate Cars Incoming boards. If you ran an older copy before Cars Incoming was added, run the current file again; its table and policy setup is safe to repeat. Signed-in players' driver names and scores are shared by default. Players can turn sharing off under **Settings → Online Leaderboard**; switching it off while signed in removes their entries.
 5. In **Project Settings → API**, copy the Project URL and publishable key
    (or legacy anon key).
 6. Add these environment variables to the Render web service and redeploy:

@@ -2636,7 +2636,9 @@ html.garage-preview-mode #c { position: fixed; inset: 0; width: 100%; height: 10
 .leaderboard-row { display: grid; grid-template-columns: 54px minmax(0,1fr) 100px; gap: 12px; align-items: center; }
 .leaderboard-heading { padding: 5px 8px 10px; color: #fb923c; font-size: 9px; font-weight: 900; letter-spacing: 1px; }
 .leaderboard-row { min-height: 45px; padding: 8px; border-top: 1px solid rgba(255,255,255,.08); color: #f8fafc; }
-.leaderboard-row:nth-child(2) { color: #fde68a; }
+.leaderboard-row:nth-child(1) { color: #ffd166; }
+.leaderboard-row:nth-child(2) { color: #d7dee8; }
+.leaderboard-row:nth-child(3) { color: #d99058; }
 .leaderboard-row > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .leaderboard-rank { color: #fb923c; font-weight: 950; }
 .leaderboard-driver { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
@@ -4821,6 +4823,8 @@ body {
       </div>
       <div id="account-signed-in" hidden>
         <div class="account-user-card"><span class="account-online-dot"></span><div><small>SIGNED IN AS</small><strong id="account-user-email"></strong></div></div>
+        <button id="account-manual-cloud-save" class="ov-btn" type="button" style="width:100%;margin:0 0 8px">SAVE PROGRESS TO CLOUD</button>
+        <p id="account-manual-cloud-save-hint" class="account-recovery-help" aria-live="polite">Save your current garage and records to your account.</p>
         <button id="account-sign-out" class="menu-back" type="button">SIGN OUT</button>
       </div>
       <div id="account-reset-panel" hidden>
@@ -4843,6 +4847,17 @@ body {
       <div class="ov-sub">Your game is paused. The race clock stops too.</div>
       <button class="ov-btn" id="resume-btn" type="button">▶ &nbsp; RESUME</button>
       <button class="menu-back" id="pause-home-btn" type="button">⌂ &nbsp; BACK TO HOME</button>
+    </section>
+
+    <section id="menu-endless-results-page" class="ov-page" hidden>
+      <div class="menu-eyebrow">ENDLESS TOUGE</div>
+      <div class="ov-title">RUN <span>FINISHED</span></div>
+      <p class="ov-page-copy">Your final time for this run:</p>
+      <div class="menu-mode-card">FINAL RUN TIME
+        <div id="endless-result-time" style="font-size:34px;font-weight:900;margin-top:8px;">00:00.00</div>
+      </div>
+      <p id="endless-result-share-status" class="game-setting-help" aria-live="polite"></p>
+      <button class="menu-back" id="endless-result-home-btn" type="button">⌂ &nbsp; BACK TO HOME</button>
     </section>
 
     <section id="menu-time-attack-results-page" class="ov-page" hidden>
@@ -5378,6 +5393,7 @@ function showMenuPage(page) {
     'leaderboard-page',
     'account-page',
     'pause-page',
+    'endless-results-page',
     'time-attack-results-page'
   ].forEach((name) => {
     const element = document.getElementById('menu-' + name);
@@ -5420,6 +5436,14 @@ function togglePause() {
   clearDrivingKeys();
 
   if (gamePaused) {
+    const finishButton = document.getElementById('pause-home-btn');
+    const pauseCopy = document.querySelector('#menu-pause-page .ov-sub');
+    const isEndless = gameMode === 'endless';
+    finishButton.textContent = isEndless ? '🏁  FINISH RUN' : '⌂  BACK TO HOME';
+    finishButton.setAttribute('aria-label', isEndless ? 'Finish Endless run and save time' : 'Back to home');
+    if (pauseCopy) pauseCopy.textContent = isEndless
+      ? 'Finish your run to save its final time to the Endless leaderboard.'
+      : 'Your game is paused. The race clock stops too.';
     showMenuPage('pause-page');
     overlay.classList.remove('hide');
   } else {
@@ -5429,6 +5453,10 @@ function togglePause() {
 }
 
 function returnToHome() {
+  if (gameStarted && gameMode === 'endless') {
+    persistEndlessPlayMap();
+    if (cloudAccountUser) scheduleCloudProgressSave();
+  }
   gamePaused = false;
   gameStarted = false;
   syncRainAmbience();
@@ -5441,6 +5469,51 @@ function returnToHome() {
   clearDrivingKeys();
   restartCar(false);
   showMenuPage('home');
+  overlay.classList.remove('hide');
+}
+
+function finishEndlessRun() {
+  if (!gameStarted || gameMode !== 'endless') return;
+  const now = Date.now();
+  const currentPauseMs = gamePaused && pausedAt !== null ? now - pausedAt : 0;
+  const runTimeMs = Math.max(0, now - startTime - totalPausedMs - currentPauseMs);
+  gameStarted = false;
+  gamePaused = true;
+  pausedAt = null;
+  syncRainAmbience();
+  stopThunderSound();
+  clearDrivingKeys();
+  setAutoDrive(false);
+  updateRaceStatus('', false);
+  persistEndlessPlayMap();
+  const bestKey = incomingTrafficMode ? 'zen-drift-endless-traffic-best' : ENDLESS_BEST_RUN_KEY;
+  const previousBest = incomingTrafficMode ? getTrafficEndlessBest() : endlessBestRunMs;
+  const bestRun = Math.max(previousBest, runTimeMs);
+  try { localStorage.setItem(bestKey, String(bestRun)); } catch (_) {}
+  if (incomingTrafficMode) trafficEndlessBestMs = bestRun;
+  else { endlessBestRunMs = bestRun; persistEndlessBestRun(); }
+  if (cloudAccountUser) scheduleCloudProgressSave();
+
+  document.getElementById('endless-result-time').textContent = formatRaceTime(runTimeMs);
+  const shareStatus = document.getElementById('endless-result-share-status');
+  if (!cloudAccountUser) {
+    shareStatus.textContent = incomingTrafficMode
+      ? 'Cars Incoming run saved on this device. Sign in and enable sharing to publish it.'
+      : 'Run saved on this device. Sign in and enable leaderboard sharing to publish it.';
+  } else if (!hasLeaderboardOptIn()) {
+    shareStatus.textContent = 'Run saved on this device. Enable leaderboard sharing in Settings to publish it.';
+  } else {
+    shareStatus.textContent = 'Saving your finished run to the Endless leaderboard…';
+    submitEndlessPlayTime(cloudAccountUser, runTimeMs, playerName, incomingTrafficMode ? false : endlessNeedsRunFormatMigration, incomingTrafficMode).then(() => {
+      shareStatus.textContent = incomingTrafficMode
+        ? 'Your Cars Incoming run was submitted to its leaderboard.'
+        : 'Your run was submitted. The leaderboard keeps your longest finished run.';
+    }).catch((error) => {
+      console.error('Endless leaderboard submission failed:', error);
+      shareStatus.textContent = `Run saved on this device, but could not be published: ${getLeaderboardErrorText(error)}`;
+    });
+  }
+  showMenuPage('endless-results-page');
   overlay.classList.remove('hide');
 }
 
@@ -5716,6 +5789,9 @@ function restartCurrentMode() {
 function startGame() {
   if (gameStarted) return;
   gameMode = 'endless';
+  startTime = Date.now();
+  totalPausedMs = 0;
+  pausedAt = null;
   timeAttackState = 'idle';
   updateRaceHUDMode();
   updateRaceStatus('', false);
@@ -5729,7 +5805,11 @@ function startGame() {
 
 document.getElementById('pause-btn').addEventListener('click', togglePause);
 document.getElementById('resume-btn').addEventListener('click', togglePause);
-document.getElementById('pause-home-btn').addEventListener('click', returnToHome);
+document.getElementById('pause-home-btn').addEventListener('click', () => {
+  if (gameStarted && gameMode === 'endless') finishEndlessRun();
+  else returnToHome();
+});
+document.getElementById('endless-result-home-btn').addEventListener('click', returnToHome);
 
 document.getElementById('start-btn').addEventListener('click', startGame);
 document.getElementById('mode-endless').addEventListener('click', () => { incomingTrafficMode = false; startGame(); });
@@ -5882,6 +5962,8 @@ if (!localPlayerId) {
 }
 
 const ENDLESS_PLAY_MAP_KEY = 'zen-drift-endless-play-by-device';
+const ENDLESS_BEST_RUN_KEY = 'zen-drift-endless-best-run-ms';
+const ENDLESS_RUN_FORMAT_KEY = 'zen-drift-endless-run-format-v1';
 let endlessPlayByDevice = {};
 try {
   const savedPlayMap = JSON.parse(localStorage.getItem(ENDLESS_PLAY_MAP_KEY) || '{}');
@@ -5899,6 +5981,28 @@ if (!Object.keys(endlessPlayByDevice).length) {
 }
 let endlessPlaySaveAt = 0;
 let endlessPlayCloudSaveAt = 0;
+let endlessBestRunMs = 0;
+let endlessNeedsRunFormatMigration = true;
+let trafficEndlessBestMs = 0;
+try {
+  endlessBestRunMs = Math.max(0, Math.floor(Number(localStorage.getItem(ENDLESS_BEST_RUN_KEY)) || 0));
+  endlessNeedsRunFormatMigration = localStorage.getItem(ENDLESS_RUN_FORMAT_KEY) !== '1';
+  trafficEndlessBestMs = Math.max(0, Math.floor(Number(localStorage.getItem('zen-drift-endless-traffic-best')) || 0));
+} catch (_) {}
+
+function persistEndlessBestRun() {
+  try { localStorage.setItem(ENDLESS_BEST_RUN_KEY, String(endlessBestRunMs)); } catch (_) {}
+}
+
+function getTrafficEndlessBest() {
+  try { return Math.max(trafficEndlessBestMs, Math.floor(Number(localStorage.getItem('zen-drift-endless-traffic-best')) || 0)); }
+  catch (_) { return trafficEndlessBestMs; }
+}
+
+function persistEndlessRunFormat() {
+  endlessNeedsRunFormatMigration = false;
+  try { localStorage.setItem(ENDLESS_RUN_FORMAT_KEY, '1'); } catch (_) {}
+}
 
 function totalEndlessPlayMs(playMap = endlessPlayByDevice) {
   return Object.values(playMap || {}).reduce((total, value) => total + Math.max(0, Number(value) || 0), 0);
@@ -5996,9 +6100,12 @@ playerNameInput.addEventListener('change', () => {
       if (bestTime !== null) submitLeaderboardTime(cloudAccountUser, bestTime, playerName).catch((error) => {
         console.error('Leaderboard name update failed:', error);
       });
-      const endlessPlayMs = totalEndlessPlayMs();
-      if (endlessPlayMs > 0) submitEndlessPlayTime(cloudAccountUser, endlessPlayMs, playerName).catch((error) => {
+      if (endlessBestRunMs > 0) submitEndlessPlayTime(cloudAccountUser, endlessBestRunMs, playerName, endlessNeedsRunFormatMigration).catch((error) => {
         console.error('Endless leaderboard name update failed:', error);
+      });
+      const trafficEndlessBest = getTrafficEndlessBest();
+      if (trafficEndlessBest > 0) submitEndlessPlayTime(cloudAccountUser, trafficEndlessBest, playerName, false, true).catch((error) => {
+        console.error('Cars Incoming Endless leaderboard name update failed:', error);
       });
     }
   }
@@ -6218,6 +6325,8 @@ function getLocalCloudProgress() {
     bestTimeAttackMs: getTimeAttackBest(),
     timeAttackGhost: ghost && ghost.v === 1 && Array.isArray(ghost.samples) ? ghost : null,
     endlessPlayByDevice: { ...endlessPlayByDevice },
+    endlessBestRunMs,
+    trafficEndlessBestMs: getTrafficEndlessBest(),
   };
 }
 
@@ -6249,6 +6358,10 @@ let cloudSaveTimer = 0;
 let cloudSaveRetryTimer = 0;
 let cloudSaveRetryDelay = 3000;
 let cloudSavePending = false;
+const MANUAL_CLOUD_SAVE_COOLDOWN_MS = 5 * 60 * 1000;
+let manualCloudSaveInFlight = false;
+let cloudManualSavedAt = 0;
+let cloudManualSavedForUser = '';
 
 function hasLeaderboardOptIn() {
   try {
@@ -6332,14 +6445,20 @@ async function loadLeaderboardBoard(mode) {
     const isTraffic = currentLeaderboardTrafficMode;
     // Recover an existing local/cloud best when the player opens the board.
     // This still requires sign-in and the player's share setting.
-    if (!isEndless && cloudAccountUser && hasLeaderboardOptIn()) {
-      const best = getTimeAttackBest(isTraffic);
-      if (best !== null) {
-        try { await submitLeaderboardTime(cloudAccountUser, best, playerName, isTraffic); }
-        catch (submitError) {
-          console.error('Leaderboard recovery submission failed:', submitError);
-          status.textContent = `Could not submit your saved record: ${getLeaderboardErrorText(submitError)}`;
+    if (cloudAccountUser && hasLeaderboardOptIn()) {
+      try {
+        if (isEndless && isTraffic) {
+          const trafficBest = getTrafficEndlessBest();
+          if (trafficBest > 0) await submitEndlessPlayTime(cloudAccountUser, trafficBest, playerName, false, true);
+        } else if (isEndless && endlessBestRunMs > 0) {
+          await submitEndlessPlayTime(cloudAccountUser, endlessBestRunMs, playerName, endlessNeedsRunFormatMigration);
+        } else if (!isEndless) {
+          const best = getTimeAttackBest(isTraffic);
+          if (best !== null) await submitLeaderboardTime(cloudAccountUser, best, playerName, isTraffic);
         }
+      } catch (submitError) {
+        console.error('Leaderboard recovery submission failed:', submitError);
+        status.textContent = `Could not submit your saved record: ${getLeaderboardErrorText(submitError)}`;
       }
     }
     const table = isTraffic
@@ -6356,13 +6475,19 @@ async function loadLeaderboardBoard(mode) {
       const empty = document.createElement('p');
       empty.className = 'leaderboard-message';
       empty.textContent = isEndless
-        ? 'No shared Endless playtime yet. Sign in, enable sharing in Settings, and play Endless.'
+        ? !cloudAccountUser
+          ? 'Sign in, enable leaderboard sharing in Settings, then finish an Endless run to publish it.'
+          : !hasLeaderboardOptIn()
+            ? 'Your Endless time is private. Enable leaderboard sharing in Settings to publish it.'
+            : (isTraffic ? getTrafficEndlessBest() : endlessBestRunMs) < 1
+              ? `No finished ${isTraffic ? 'Cars Incoming ' : ''}Endless run is saved on this device yet. Finish a run to add your time.`
+              : 'No shared Endless records yet. Refresh to publish your saved best run.'
         : !cloudAccountUser
           ? 'No shared times yet. Sign in, enable sharing in Settings, then finish a Time Attack race.'
           : !hasLeaderboardOptIn()
             ? 'Your records are private. Enable leaderboard sharing in Settings to publish them.'
-            : getTimeAttackBest() === null
-              ? 'No Time Attack record saved yet. Finish a race to add your first time.'
+            : getTimeAttackBest(isTraffic) === null
+              ? `No ${isTraffic ? 'Cars Incoming ' : ''}Time Attack record saved yet. Finish a race to add your first time.`
               : 'No shared times yet. Refresh to submit your saved best time.';
       rows.append(empty);
       return;
@@ -6389,9 +6514,9 @@ async function loadLeaderboardBoard(mode) {
     rows.replaceChildren();
     const unavailable = document.createElement('p');
     unavailable.className = 'leaderboard-message';
-    unavailable.textContent = 'The leaderboard database needs its one-time setup. See supabase/leaderboard.sql.';
+    unavailable.textContent = 'The online leaderboard could not load. Check your connection and try again.';
     rows.append(unavailable);
-    status.textContent = 'Your local and cloud game saves are unaffected.';
+    status.textContent = getLeaderboardErrorText(error);
   }
 }
 
@@ -6400,7 +6525,7 @@ async function loadLeaderboard() {
 }
 
 async function submitLeaderboardTime(user, timeMs, name = playerName, traffic = false) {
-  const status = document.getElementById('leaderboard-status');
+  const status = document.getElementById('time-attack-leaderboard-status');
   if (!cloudClient || !user || !hasLeaderboardOptIn()) return;
   const score = Math.round(Number(timeMs));
   if (!Number.isFinite(score) || score < 1 || score > 3600000) return;
@@ -6424,12 +6549,23 @@ async function submitLeaderboardTime(user, timeMs, name = playerName, traffic = 
   if (status) status.textContent = 'Your best time has been shared on the leaderboard.';
 }
 
-async function submitEndlessPlayTime(user, playTimeMs, name = playerName, traffic = false) {
+async function submitEndlessPlayTime(user, playTimeMs, name = playerName, replaceLegacyTotal = false, traffic = false) {
   if (!cloudClient || !user || !hasLeaderboardOptIn()) return;
   const score = Math.floor(Number(playTimeMs));
   if (!Number.isFinite(score) || score < 1) return;
   const cleanName = cleanPlayerName(String(name || 'Driver')) || 'Driver';
   const table = traffic ? TRAFFIC_ENDLESS_LEADERBOARD_TABLE : ENDLESS_LEADERBOARD_TABLE;
+  if (replaceLegacyTotal && !traffic) {
+    const { error } = await cloudClient.from(table).upsert({
+      user_id: user.id,
+      driver_name: cleanName,
+      play_time_ms: score,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id' });
+    if (error) throw error;
+    persistEndlessRunFormat();
+    return;
+  }
   const { data: current, error: readError } = await cloudClient.from(table)
     .select('play_time_ms,driver_name').eq('user_id', user.id).maybeSingle();
   if (readError) throw readError;
@@ -6445,6 +6581,7 @@ async function submitEndlessPlayTime(user, playTimeMs, name = playerName, traffi
     updated_at: new Date().toISOString(),
   }, { onConflict: 'user_id' });
   if (error) throw error;
+  if (!traffic) persistEndlessRunFormat();
 }
 
 document.getElementById('leaderboard-opt-in')?.addEventListener('change', async (event) => {
@@ -6470,9 +6607,11 @@ document.getElementById('leaderboard-opt-in')?.addEventListener('change', async 
   const best = getTimeAttackBest();
   try {
     if (best !== null) await submitLeaderboardTime(cloudAccountUser, best, playerName);
-    await submitEndlessPlayTime(cloudAccountUser, totalEndlessPlayMs(), playerName);
+    if (endlessBestRunMs > 0) await submitEndlessPlayTime(cloudAccountUser, endlessBestRunMs, playerName, endlessNeedsRunFormatMigration);
     const trafficBest = getTimeAttackBest(true);
     if (trafficBest !== null) await submitLeaderboardTime(cloudAccountUser, trafficBest, playerName, true);
+    const trafficEndlessBest = getTrafficEndlessBest();
+    if (trafficEndlessBest > 0) await submitEndlessPlayTime(cloudAccountUser, trafficEndlessBest, playerName, false, true);
   }
   catch (error) {
     console.error('Leaderboard submission failed:', error);
@@ -6500,6 +6639,7 @@ function renderCloudAccount(user) {
   document.getElementById('account-signed-out').hidden = !configured || Boolean(user);
   document.getElementById('account-signed-in').hidden = !user;
   document.getElementById('account-user-email').textContent = user?.email || '';
+  updateManualCloudSaveButton();
   const title = document.getElementById('account-button-title');
   const subtitle = document.getElementById('account-button-subtitle');
   title.textContent = user ? 'ACCOUNT • SIGNED IN' : 'SIGN IN TO SAVE PROGRESS';
@@ -6520,6 +6660,62 @@ function renderCloudAccount(user) {
     setCloudSyncStatus('local', 'Saved on this device');
   }
 }
+
+function manualCloudSaveTimestamp(user = cloudAccountUser) {
+  return user && cloudManualSavedForUser === user.id ? cloudManualSavedAt : 0;
+}
+
+function updateManualCloudSaveButton() {
+  const button = document.getElementById('account-manual-cloud-save');
+  const hint = document.getElementById('account-manual-cloud-save-hint');
+  if (!button || !hint) return;
+  const user = cloudAccountUser;
+  const remainingMs = Math.max(0, manualCloudSaveTimestamp(user) + MANUAL_CLOUD_SAVE_COOLDOWN_MS - Date.now());
+  const remainingSeconds = Math.ceil(remainingMs / 1000);
+  const minutes = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+  const seconds = String(remainingSeconds % 60).padStart(2, '0');
+  button.disabled = !cloudClient || !user || !navigator.onLine || manualCloudSaveInFlight || remainingMs > 0;
+  if (manualCloudSaveInFlight) {
+    button.textContent = 'SAVING TO CLOUD…';
+    hint.textContent = 'Your latest progress is being saved to your account.';
+  } else if (remainingMs > 0) {
+    button.textContent = `SAVE AGAIN IN ${minutes}:${seconds}`;
+    hint.textContent = 'Manual cloud saves are available once every 5 minutes.';
+  } else if (!user) {
+    button.textContent = 'SIGN IN TO SAVE';
+    hint.textContent = 'Sign in to save your progress to the cloud.';
+  } else if (!navigator.onLine) {
+    button.textContent = 'SAVE PROGRESS TO CLOUD';
+    hint.textContent = 'You are offline. Your local progress is safe; reconnect to save it.';
+  } else {
+    button.textContent = 'SAVE PROGRESS TO CLOUD';
+    hint.textContent = 'Save your current garage and records to your account. Available every 5 minutes.';
+  }
+}
+
+document.getElementById('account-manual-cloud-save').addEventListener('click', async () => {
+  const user = cloudAccountUser;
+  if (!cloudClient || !user || !navigator.onLine || manualCloudSaveInFlight) return;
+  if (manualCloudSaveTimestamp(user) + MANUAL_CLOUD_SAVE_COOLDOWN_MS > Date.now()) {
+    updateManualCloudSaveButton();
+    return;
+  }
+  manualCloudSaveInFlight = true;
+  clearTimeout(cloudSaveTimer);
+  updateManualCloudSaveButton();
+  try {
+    await syncCloudProgress(user, { manualSave: true });
+    setCloudAccountMessage('Progress saved to the cloud. You can save again in 5 minutes.', 'good');
+  } catch (error) {
+    console.error('Manual cloud save failed:', error);
+    setCloudSyncStatus(navigator.onLine ? 'error' : 'offline', navigator.onLine ? 'Not synced • local save is safe' : 'Offline • changes stay on this device', navigator.onLine ? 'error' : 'warn');
+    setCloudAccountMessage('Could not save to the cloud right now. Your local progress is safe; try again later.', 'error');
+  } finally {
+    manualCloudSaveInFlight = false;
+    updateManualCloudSaveButton();
+  }
+});
+setInterval(updateManualCloudSaveButton, 1000);
 
 function applyCloudProgress(progress = {}) {
   endlessPlayByDevice = mergeEndlessPlayMaps(endlessPlayByDevice, progress.endlessPlayByDevice);
@@ -6553,6 +6749,17 @@ function applyCloudProgress(progress = {}) {
   }
   selectedCarColor = garageCarColors[selectedCarType] || garageDefaultColors[selectedCarType];
 
+  const savedEndlessBest = Number(progress.endlessBestRunMs);
+  if (Number.isFinite(savedEndlessBest) && savedEndlessBest > endlessBestRunMs) {
+    endlessBestRunMs = Math.floor(savedEndlessBest);
+    persistEndlessBestRun();
+  }
+  const savedTrafficEndlessBest = Number(progress.trafficEndlessBestMs);
+  if (Number.isFinite(savedTrafficEndlessBest) && savedTrafficEndlessBest > getTrafficEndlessBest()) {
+    trafficEndlessBestMs = Math.floor(savedTrafficEndlessBest);
+    try { localStorage.setItem('zen-drift-endless-traffic-best', String(trafficEndlessBestMs)); } catch (_) {}
+  }
+
   const localBest = getTimeAttackBest();
   const remoteBest = Number(progress.bestTimeAttackMs);
   if (Number.isFinite(remoteBest) && remoteBest > 0 && (localBest === null || remoteBest < localBest)) {
@@ -6569,7 +6776,7 @@ function applyCloudProgress(progress = {}) {
   updateTimeAttackHUD(true);
 }
 
-async function syncCloudProgress(user = cloudAccountUser) {
+async function syncCloudProgress(user = cloudAccountUser, { manualSave = false } = {}) {
   if (!cloudClient || !user) return;
   if (!navigator.onLine) {
     setCloudSyncStatus('offline', 'Offline • changes stay on this device', 'warn');
@@ -6580,8 +6787,14 @@ async function syncCloudProgress(user = cloudAccountUser) {
   const localAtStart = getLocalCloudProgress();
   const selectionRevisionAtStart = garageSelectionRevision;
   const paintRevisionAtStart = garagePaintRevision;
-  const { data, error } = await cloudClient.from('game_saves').select('progress').maybeSingle();
+  let { data, error } = await cloudClient.from('game_saves').select('progress,manual_saved_at').maybeSingle();
+  if (error && /manual_saved_at|column .* does not exist/i.test(String(error.message || error))) {
+    ({ data, error } = await cloudClient.from('game_saves').select('progress').maybeSingle());
+  }
   if (error) throw error;
+  cloudManualSavedForUser = user.id;
+  cloudManualSavedAt = data?.manual_saved_at ? Date.parse(data.manual_saved_at) || 0 : 0;
+  updateManualCloudSaveButton();
   const local = getLocalCloudProgress();
   const remote = data?.progress && typeof data.progress === 'object' ? data.progress : null;
   const merged = remote ? { ...localAtStart, ...remote } : { ...localAtStart };
@@ -6590,6 +6803,8 @@ async function syncCloudProgress(user = cloudAccountUser) {
     local.endlessPlayByDevice,
     remote?.endlessPlayByDevice,
   );
+  merged.endlessBestRunMs = Math.max(Number(localAtStart.endlessBestRunMs) || 0, Number(local.endlessBestRunMs) || 0, Number(remote?.endlessBestRunMs) || 0);
+  merged.trafficEndlessBestMs = Math.max(Number(localAtStart.trafficEndlessBestMs) || 0, Number(local.trafficEndlessBestMs) || 0, Number(remote?.trafficEndlessBestMs) || 0);
   if (playerNameChangedThisSession) {
     merged.driverName = local.driverName;
     merged.driverNameIsCustom = true;
@@ -6631,19 +6846,31 @@ async function syncCloudProgress(user = cloudAccountUser) {
     merged.timeAttackGhost = remote.timeAttackGhost || null;
   }
   if (remote) applyCloudProgress(merged);
-  const { error: saveError } = await cloudClient.from('game_saves').upsert({
-    user_id: user.id,
-    progress: merged,
-    updated_at: new Date().toISOString(),
-  }, { onConflict: 'user_id' });
-  if (saveError) throw saveError;
+  if (manualSave) {
+    const { data: savedAt, error: saveError } = await cloudClient.rpc('save_game_progress_manually', { p_progress: merged });
+    if (saveError) throw saveError;
+    cloudManualSavedAt = Date.parse(savedAt) || Date.now();
+    cloudManualSavedForUser = user.id;
+    updateManualCloudSaveButton();
+  } else {
+    const { error: saveError } = await cloudClient.from('game_saves').upsert({
+      user_id: user.id,
+      progress: merged,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id' });
+    if (saveError) throw saveError;
+  }
   if (hasLeaderboardOptIn() && Number(merged.bestTimeAttackMs) > 0) {
     try { await submitLeaderboardTime(user, merged.bestTimeAttackMs, merged.driverName || playerName); }
     catch (error) { console.error('Leaderboard sync failed:', error); }
   }
-  if (hasLeaderboardOptIn() && totalEndlessPlayMs(merged.endlessPlayByDevice) > 0) {
-    try { await submitEndlessPlayTime(user, totalEndlessPlayMs(merged.endlessPlayByDevice), merged.driverName || playerName); }
+  if (hasLeaderboardOptIn() && endlessBestRunMs > 0) {
+    try { await submitEndlessPlayTime(user, endlessBestRunMs, merged.driverName || playerName, endlessNeedsRunFormatMigration); }
     catch (error) { console.error('Endless leaderboard sync failed:', error); }
+  }
+  if (hasLeaderboardOptIn() && getTrafficEndlessBest() > 0) {
+    try { await submitEndlessPlayTime(user, getTrafficEndlessBest(), merged.driverName || playerName, false, true); }
+    catch (error) { console.error('Cars Incoming Endless leaderboard sync failed:', error); }
   }
   cloudSavePending = false;
   cloudSaveRetryDelay = 3000;
@@ -6681,8 +6908,11 @@ function scheduleCloudProgressSave() {
         updated_at: new Date().toISOString(),
       }, { onConflict: 'user_id' });
       if (error) throw error;
-      if (hasLeaderboardOptIn()) {
-        await submitEndlessPlayTime(user, totalEndlessPlayMs(endlessPlayByDevice), progress.driverName || playerName);
+      if (hasLeaderboardOptIn() && endlessBestRunMs > 0) {
+        await submitEndlessPlayTime(user, endlessBestRunMs, progress.driverName || playerName, endlessNeedsRunFormatMigration);
+      }
+      if (hasLeaderboardOptIn() && getTrafficEndlessBest() > 0) {
+        await submitEndlessPlayTime(user, getTrafficEndlessBest(), progress.driverName || playerName, false, true);
       }
       cloudSavePending = false;
       cloudSaveRetryDelay = 3000;
