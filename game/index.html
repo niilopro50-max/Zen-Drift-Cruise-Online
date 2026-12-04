@@ -13,6 +13,9 @@ if (initialGameParams.has('streamOverlay')) document.documentElement.classList.a
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #0c0810; color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; overflow: hidden; user-select: none; width: 100%; height: 100%; position: relative; }
   canvas { display: block; width: 100%; height: 100%; }
+  #multiplayer-test-badge { position:fixed; z-index:90; top:18px; left:50%; transform:translateX(-50%); padding:8px 12px; border:1px solid rgba(56,189,248,.58); border-radius:999px; background:rgba(7,15,24,.88); box-shadow:0 0 22px rgba(56,189,248,.16); color:#bae6fd; font:800 10px/1.2 system-ui,sans-serif; letter-spacing:.12em; pointer-events:none; }
+  #multiplayer-test-badge span { margin-left:6px; color:#f8fafc; }
+  @media(max-width:700px) { #multiplayer-test-badge { top:72px; padding:7px 9px; font-size:8px; } }
   #hud { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 22px 26px; }
   .hud-top { display: flex; justify-content: space-between; align-items: flex-start; }
   .hud-brand { display: flex; flex-direction: column; gap: 4px; }
@@ -4507,6 +4510,7 @@ body {
 #menu-modes-page #mode-endless::after { content:'∞'; }
 #menu-modes-page #mode-time-attack::after { content:'◷'; }
 #menu-modes-page #mode-cars-incoming::after { content:'🚘'; font-size:38px; filter:grayscale(.15); }
+#menu-modes-page #mode-online-drive::after { content:'🏁'; font-size:38px; }
 #menu-modes-page button.menu-mode-card.mode-endless-option span,
 #menu-modes-page button.menu-mode-card.mode-time-attack-option span { font-size:16px; font-weight:950; letter-spacing:1.8px; }
 #menu-modes-page button.menu-mode-card.mode-endless-option small,
@@ -4532,6 +4536,77 @@ body {
 #menu-incoming-modes-page button.menu-mode-card:hover,
 #menu-incoming-modes-page button.menu-mode-card:focus-visible { transform:translateY(-3px); border-color:#ffc28f; box-shadow:0 16px 36px rgba(0,0,0,.36),0 0 22px rgba(249,115,22,.2); outline:none; }
 @media(max-width:560px) { #menu-modes-page button.menu-mode-card.mode-endless-option,#menu-modes-page button.menu-mode-card.mode-time-attack-option,#menu-incoming-modes-page button.menu-mode-card { min-height:88px; padding:18px 60px 17px 17px !important; border-radius:13px !important; } #menu-modes-page button.menu-mode-card.mode-endless-option span,#menu-modes-page button.menu-mode-card.mode-time-attack-option span,#menu-incoming-modes-page button.menu-mode-card span { font-size:13px; } #menu-modes-page button.menu-mode-card.mode-endless-option::after,#menu-modes-page button.menu-mode-card.mode-time-attack-option::after,#menu-incoming-modes-page button.menu-mode-card::after { right:15px; font-size:38px; } }
+
+#menu-online-drive-page,#menu-online-results-page { width:min(100%,720px); text-align:left; }
+#overlay:has(#menu-online-drive-page:not([hidden])) .ov-box,#overlay:has(#menu-online-results-page:not([hidden])) .ov-box { width:min(780px,100%); max-height:min(94dvh,900px); overflow-y:auto; padding:34px 30px; }
+#menu-online-drive-page > .menu-eyebrow,#menu-online-results-page > .menu-eyebrow { color:#ffb477; font-size:9px; font-weight:900; letter-spacing:3.6px; }
+#menu-online-drive-page > .ov-page-title,#menu-online-results-page > .ov-page-title { margin:5px 0 8px; font-size:clamp(34px,5vw,48px); letter-spacing:-1.5px; }
+#menu-online-drive-page > .ov-page-copy,#menu-online-results-page > .ov-page-copy { max-width:650px; margin:0 0 17px; color:#d5c7bd; font-size:13px; }
+.online-race-details { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin:15px 0 20px; }
+.online-race-detail,.online-result-card { min-width:0; padding:13px 12px; border:1px solid rgba(255,154,91,.25); border-radius:12px; background:linear-gradient(145deg,rgba(49,31,24,.76),rgba(17,18,23,.94)); box-shadow:inset 0 1px rgba(255,255,255,.045); }
+.online-race-detail span,.online-result-card span { display:block; color:#f6a66f; font-size:8px; font-weight:900; letter-spacing:1.6px; }
+.online-race-detail strong,.online-result-card strong { display:block; overflow:hidden; margin-top:6px; color:#fff6ee; font-size:13px; font-weight:950; letter-spacing:.8px; text-overflow:ellipsis; white-space:nowrap; }
+.online-race-detail small,.online-result-card small { display:block; margin-top:5px; color:#b6a79d; font-size:9px; line-height:1.35; }
+.online-bot-setup { margin:0 0 17px; padding:14px; border:1px solid rgba(255,255,255,.09); border-radius:13px; background:rgba(6,10,16,.48); }
+.online-bot-heading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:5px 12px; margin-bottom:10px; }
+.online-bot-heading span { color:#fff2e8; font-size:10px; font-weight:950; letter-spacing:1.7px; }
+.online-bot-heading small { color:#b7c1cc; font-size:10px; }
+.online-difficulty-picker { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.online-difficulty { min-height:61px; padding:9px 7px; border:1px solid rgba(255,255,255,.12); border-radius:9px; background:rgba(255,255,255,.04); color:#e7e5e4; cursor:pointer; transition:background .2s,border-color .2s,transform .2s,box-shadow .2s; }
+.online-difficulty strong,.online-difficulty small { display:block; }
+.online-difficulty strong { font-size:10px; letter-spacing:1.3px; }
+.online-difficulty small { margin-top:5px; color:#aaa5a2; font-size:9px; }
+.online-difficulty:hover,.online-difficulty:focus-visible { border-color:rgba(255,174,113,.65); outline:none; }
+.online-difficulty.is-selected { transform:translateY(-1px); border-color:#ff984f; background:linear-gradient(145deg,rgba(234,88,12,.3),rgba(41,25,20,.75)); box-shadow:0 0 16px rgba(249,115,22,.14),inset 0 1px rgba(255,255,255,.08); color:#fff7ed; }
+.online-difficulty.is-selected small { color:#ffc795; }
+#online-start-bot-race { margin-top:4px; }
+.online-practice-btn { display:block; width:100%; min-height:43px; margin-top:9px; border:1px solid rgba(255,255,255,.13); border-radius:10px; background:rgba(255,255,255,.055); color:#e7e5e4; font-size:10px; font-weight:900; letter-spacing:1.4px; cursor:pointer; }
+.online-practice-btn:hover,.online-practice-btn:focus-visible { border-color:rgba(255,174,113,.65); background:rgba(249,115,22,.12); outline:none; }
+.online-race-rules { display:flex; flex-wrap:wrap; gap:5px 12px; align-items:baseline; margin:0 0 17px; padding:11px 13px; border-left:2px solid #ff873b; border-radius:0 9px 9px 0; background:rgba(255,255,255,.035); color:#cfc4bd; font-size:10px; line-height:1.5; }
+.online-race-rules strong { color:#f6a66f; font-size:8px; letter-spacing:1.5px; }
+.online-result-card { margin:20px auto; max-width:330px; padding:22px; text-align:center; }
+.online-result-card strong { font-size:30px; letter-spacing:1px; }
+@media(max-width:560px) { .online-race-details { gap:6px; } .online-race-detail { padding:10px 8px; } .online-race-detail strong { font-size:10px; } .online-race-detail small { font-size:8px; } .online-bot-setup { padding:11px 9px; } .online-difficulty { min-height:57px; } #overlay:has(#menu-online-drive-page:not([hidden])) .ov-box,#overlay:has(#menu-online-results-page:not([hidden])) .ov-box { padding:24px 16px; max-height:94dvh; } }
+
+
+#online-room-hud { position:fixed; z-index:89; top:62px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:9px; padding:7px 11px; border:1px solid rgba(249,115,22,.55); border-radius:999px; background:rgba(15,13,16,.91); color:#ffbd8b; font:850 9px/1 system-ui,sans-serif; letter-spacing:1px; pointer-events:none; white-space:nowrap; }
+#online-room-hud[hidden] { display:none !important; }
+#online-room-hud span { color:#fff; font-variant-numeric:tabular-nums; letter-spacing:1.6px; }
+#online-room-hud b { color:#abd9ff; font-size:8px; }
+.online-room-panel { margin:0 0 17px; padding:15px; border:1px solid rgba(255,154,91,.31); border-radius:14px; background:linear-gradient(145deg,rgba(43,27,22,.65),rgba(8,12,18,.84)); box-shadow:inset 0 1px rgba(255,255,255,.05); }
+.online-room-title { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:5px 12px; margin-bottom:11px; }
+.online-room-title strong { color:#fff2e8; font-size:10px; font-weight:950; letter-spacing:1.6px; }
+.online-room-title small,.online-room-host-note { color:#b8aaa1; font-size:9px; }
+.online-room-actions { display:grid; grid-template-columns:1fr 1.15fr; gap:9px; }
+.online-room-actions[hidden] { display:none !important; }
+.online-room-primary,.online-room-join button,.online-room-leave,.online-room-code-wrap button { min-height:40px; padding:8px 11px; border:1px solid rgba(255,151,83,.42); border-radius:9px; background:rgba(249,115,22,.13); color:#fff1e7; font-size:9px; font-weight:950; letter-spacing:1.1px; cursor:pointer; }
+.online-room-primary { background:linear-gradient(110deg,#c44d15,#8d3714); box-shadow:0 6px 16px rgba(234,88,12,.17); }
+.online-room-primary:disabled { opacity:.42; filter:saturate(.55); cursor:not-allowed; box-shadow:none; }
+.online-room-primary:not(:disabled):hover,.online-room-join button:hover,.online-room-leave:hover,.online-room-code-wrap button:hover { border-color:#ffc18b; filter:brightness(1.12); }
+.online-room-join { display:grid; grid-template-columns:1fr auto; align-items:center; gap:5px 7px; padding:6px; border:1px solid rgba(255,255,255,.1); border-radius:10px; background:rgba(255,255,255,.035); }
+.online-room-join span { grid-column:1/-1; color:#b6aaa2; font-size:8px; font-weight:900; letter-spacing:1.4px; }
+.online-room-join input { min-width:0; width:100%; min-height:30px; border:0; outline:0; border-radius:6px; background:rgba(0,0,0,.24); color:#fff; text-align:center; font:900 12px/1 system-ui,sans-serif; letter-spacing:2px; }
+.online-room-join input::placeholder { color:#7f7772; font-size:8px; letter-spacing:1px; }
+.online-room-join button { min-height:30px; padding:5px 10px; }
+.online-room-status { margin:9px 0 0; color:#c1b6ae; font-size:9px; line-height:1.45; }
+.online-room-status.is-error { color:#fca5a5; }
+.online-room-status.is-good { color:#86efac; }
+.online-room-lobby { margin-top:11px; padding-top:11px; border-top:1px solid rgba(255,255,255,.08); }
+.online-room-lobby[hidden] { display:none !important; }
+.online-room-code-wrap { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:8px; }
+.online-room-code-wrap > span,.online-room-roster-title span { color:#f6a66f; font-size:8px; font-weight:900; letter-spacing:1.3px; }
+.online-room-code-wrap > strong { color:#fff; text-align:center; font-size:20px; letter-spacing:5px; font-variant-numeric:tabular-nums; }
+.online-room-code-wrap button { min-height:30px; padding:5px 9px; }
+.online-room-roster-title { display:flex; justify-content:space-between; margin:11px 0 6px; }
+.online-room-roster-title small { color:#bdc6cf; font-size:9px; }
+.online-room-roster { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; padding:0; list-style:none; }
+.online-room-roster li { overflow:hidden; padding:7px 8px; border:1px solid rgba(255,255,255,.08); border-radius:7px; background:rgba(255,255,255,.035); color:#eef2f6; font-size:9px; text-overflow:ellipsis; white-space:nowrap; }
+.online-room-roster li::before { content:'●'; margin-right:6px; color:#68d391; }
+.online-room-lobby-actions { display:grid; grid-template-columns:1fr auto; gap:7px; margin-top:9px; }
+.online-room-leave { border-color:rgba(255,255,255,.12); background:rgba(255,255,255,.05); }
+.online-room-host-note { display:block; margin-top:7px; }
+@media(max-width:560px) { .online-room-panel { padding:11px 9px; } .online-room-actions { grid-template-columns:1fr; } .online-room-title small { font-size:8px; } .online-room-join { grid-template-columns:1fr auto; } #online-room-hud { top:104px; font-size:8px; } }
+
 </style>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#ea580c">
@@ -4543,6 +4618,8 @@ body {
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="multiplayer-test-badge" hidden>LOCAL ONLINE PREVIEW <span id="online-preview-lap">YOU + TEST DRIVER</span></div>
+<div id="online-room-hud" hidden>ROOM <span id="online-room-hud-code"></span> <b id="online-room-hud-players">2 PLAYERS</b></div>
 <div id="hud">
   <div class="hud-top">
     <div class="hud-brand">
@@ -4801,12 +4878,66 @@ body {
         <small>DODGE ONCOMING TRAFFIC</small>
       </button>
 
+      <button class="menu-mode-card mode-time-attack-option" id="mode-online-drive" type="button">
+        <span>🌐 ONLINE DRIVE</span>
+        <small>F1 / RALLY CIRCUIT • RACE FRIENDS OR BOTS</small>
+      </button>
+
       <button class="menu-mode-card mode-coming-soon" type="button" disabled>
         <span>DRIFT CHALLENGE</span>
         <small>COMING SOON</small>
       </button>
 
       <button class="menu-back" data-menu-back type="button">← BACK TO MENU</button>
+    </section>
+
+    <section id="menu-online-drive-page" class="ov-page" hidden>
+      <div class="menu-eyebrow">ONLINE DRIVE • CIRCUIT RACING</div>
+      <div class="ov-page-title">ONLINE <span>CIRCUIT</span></div>
+      <p class="ov-page-copy">Race a closed F1 and rally-inspired circuit. Create a room and share its code, join a friend’s room, practice alone or race a local bot.</p>
+      <div class="online-race-details" aria-label="Circuit race details">
+        <div class="online-race-detail"><span>TRACK</span><strong>ZEN GRAND PRIX</strong><small>Fast straights • technical infield</small></div>
+        <div class="online-race-detail"><span>FORMAT</span><strong>3 LAPS</strong><small>One start and finish line</small></div>
+        <div class="online-race-detail"><span>ROOM SIZE</span><strong>UP TO 4</strong><small>Private code • live drivers</small></div>
+      </div>
+      <div class="online-race-rules"><strong>RACE RULES</strong><span>Complete three laps and cross the checkered line first. Use WASD, arrow keys or mobile controls.</span></div>
+      <div class="online-room-panel">
+        <div class="online-room-title"><strong>PLAY WITH FRIENDS</strong><small>A temporary room closes when its creator leaves.</small></div>
+        <div id="online-room-actions" class="online-room-actions">
+          <button type="button" class="online-room-primary" id="online-create-room">＋ CREATE ROOM</button>
+          <label class="online-room-join"><span>HAVE A CODE?</span><input id="online-room-code-input" type="text" inputmode="text" maxlength="6" autocomplete="off" placeholder="6-CHARACTER CODE" aria-label="Room code"><button type="button" id="online-join-room">JOIN</button></label>
+        </div>
+        <p id="online-room-status" class="online-room-status" aria-live="polite">Create a room to get an invite code, or enter a friend’s code.</p>
+        <div id="online-room-lobby" class="online-room-lobby" hidden>
+          <div class="online-room-code-wrap"><span>ROOM CODE</span><strong id="online-room-code">------</strong><button type="button" id="online-room-copy">COPY</button></div>
+          <div class="online-room-roster-title"><span>DRIVERS IN ROOM</span><small id="online-room-count">1 / 4</small></div>
+          <ul id="online-room-roster" class="online-room-roster"></ul>
+          <div class="online-room-lobby-actions"><button type="button" class="online-room-primary" id="online-room-start" disabled>START 3-LAP RACE</button><button type="button" class="online-room-leave" id="online-room-leave">LEAVE ROOM</button></div>
+          <small id="online-room-host-note" class="online-room-host-note">Waiting for another driver to join…</small>
+        </div>
+      </div>
+      <div id="online-solo-options">
+      <div class="online-bot-setup">
+        <div class="online-bot-heading"><span>BOT DIFFICULTY</span><small id="online-difficulty-summary">Balanced pace for a close race.</small></div>
+        <div class="online-difficulty-picker" role="group" aria-label="Choose bot difficulty">
+          <button type="button" class="online-difficulty" data-online-difficulty="easy" aria-pressed="false"><strong>EASY</strong><small>Relaxed pace</small></button>
+          <button type="button" class="online-difficulty is-selected" data-online-difficulty="medium" aria-pressed="true"><strong>MEDIUM</strong><small>Close race</small></button>
+          <button type="button" class="online-difficulty" data-online-difficulty="hard" aria-pressed="false"><strong>HARD</strong><small>Fast and steady</small></button>
+        </div>
+      </div>
+      <button class="ov-btn" id="online-start-bot-race" type="button">🏁 &nbsp; RACE AGAINST BOT</button>
+      <button class="online-practice-btn" id="online-start-practice" type="button">DRIVE THE CIRCUIT ALONE</button>
+      </div>
+      <button class="menu-back" id="online-menu-back" type="button">← BACK TO GAME MODES</button>
+    </section>
+
+    <section id="menu-online-results-page" class="ov-page" hidden>
+      <div class="menu-eyebrow">ZEN GRAND PRIX • RACE COMPLETE</div>
+      <div class="ov-page-title">RACE <span id="online-result-title">FINISHED</span></div>
+      <p class="ov-page-copy" id="online-result-copy">Your three-lap race is complete.</p>
+      <div class="online-result-card"><span>WINNING TIME</span><strong id="online-result-time">00:00.00</strong><small id="online-result-opponent">BOT: MEDIUM</small></div>
+      <button class="ov-btn" id="online-race-again" type="button">↻ &nbsp; RACE AGAIN</button>
+      <button class="menu-back" id="online-result-home" type="button">⌂ &nbsp; BACK TO HOME</button>
     </section>
 
     <section id="menu-incoming-modes-page" class="ov-page" hidden>
@@ -5024,6 +5155,9 @@ body {
 <script>
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
+const MULTIPLAYER_TEST_MODE = new URLSearchParams(window.location.search).get('multiplayerTest') === '1';
+const multiplayerTestBadge = document.getElementById('multiplayer-test-badge');
+if (multiplayerTestBadge) multiplayerTestBadge.hidden = !MULTIPLAYER_TEST_MODE;
 const GRAPHICS_QUALITY_KEY = 'zen-drift-graphics-quality';
 const TOUCH_CONTROL_SIZE_KEY = 'zen-drift-touch-control-size';
 const ACCESSIBILITY_KEY = 'zen-drift-accessibility';
@@ -5501,6 +5635,8 @@ function showMenuPage(page) {
     'home',
     'garage-page',
     'modes-page',
+    'online-drive-page',
+    'online-results-page',
     'incoming-modes-page',
     'settings-page',
     'leaderboard-page',
@@ -5579,6 +5715,9 @@ function returnToHome() {
   stopThunderSound();
   incomingTrafficMode = false;
   resetIncomingTraffic();
+  onlineBot.enabled = false;
+  if (onlineRoom.connected) leaveOnlineRoom();
+  restoreCruiseRoad();
   gameMode = 'endless';
   timeAttackState = 'idle';
   updateRaceHUDMode();
@@ -5696,15 +5835,17 @@ function updateRaceStatus(message, visible = true) {
 
 function updateRaceHUDMode() {
   const isTimeAttack = gameMode === 'timeAttack';
+  const isOnlineRace = gameMode === 'online' && (onlineBot.enabled || (onlineRoom.connected && onlineRoom.raceActive));
   const trafficBadge = document.getElementById('hud-traffic-badge');
   if (trafficBadge) trafficBadge.hidden = !incomingTrafficMode;
   const label = document.querySelector('#hud-time').parentElement.nextElementSibling;
   const panel = document.getElementById('time-attack-hud');
   const checkpointBadge = document.getElementById('hud-time-checkpoints');
 
-  if (label) label.textContent = isTimeAttack ? 'Race Time' : 'Cruise Time';
+  if (label) label.textContent = isTimeAttack || isOnlineRace ? 'Race Time' : 'Cruise Time';
   if (checkpointBadge) {
-    checkpointBadge.style.display = isTimeAttack ? 'inline-flex' : 'none';
+    checkpointBadge.style.display = isTimeAttack || isOnlineRace ? 'inline-flex' : 'none';
+    if (isOnlineRace) checkpointBadge.textContent = `LAP 1/${ONLINE_RACE_LAPS}`;
   }
   if (panel) {
     panel.style.display = isTimeAttack && timeAttackState !== 'finished'
@@ -5935,14 +6076,42 @@ function startTimeAttack() {
 function restartCurrentMode() {
   if (gameMode === 'timeAttack') {
     startTimeAttack();
+  } else if (gameMode === 'online') {
+    startOnlineCircuit(onlineBot.enabled);
   } else {
     restartCar(true);
   }
 }
 
-function startGame() {
+function startOnlineCircuit(withBot) {
+  gameStarted = false;
+  gamePaused = false;
+  onlineBot.enabled = withBot;
+  onlineBot.difficulty = onlineDifficulty;
+  onlineBot.node = 0;
+  onlineBot.speed = 0;
+  onlineLastHudLap = 0;
+  const previewBadge = document.getElementById('online-preview-lap');
+  if (previewBadge) previewBadge.textContent = withBot
+    ? `YOU + BOT ${onlineDifficulty.toUpperCase()}`
+    : 'CIRCUIT PRACTICE';
+  startGame('online');
+}
+
+function startGame(mode = 'endless') {
   if (gameStarted) return;
-  gameMode = 'endless';
+  if (mode === 'online') {
+    buildOnlineCircuitRoad();
+    onlineCircuitMode = true;
+    onlineBot.node = 0;
+    onlineBot.speed = 0;
+    onlineLastHudLap = 0;
+  } else {
+    onlineBot.enabled = false;
+    restoreCruiseRoad();
+  }
+  gameMode = mode;
+  restartCar(false);
   startTime = Date.now();
   totalPausedMs = 0;
   pausedAt = null;
@@ -5975,6 +6144,63 @@ document.getElementById('mode-time-attack').addEventListener('click', () => {
   startTimeAttack();
 });
 document.getElementById('mode-cars-incoming').addEventListener('click', () => showMenuPage('incoming-modes-page'));
+document.getElementById('mode-online-drive').addEventListener('click', () => showMenuPage('online-drive-page'));
+document.getElementById('online-create-room').addEventListener('click', createOnlineRoom);
+document.getElementById('online-join-room').addEventListener('click', joinOnlineRoom);
+document.getElementById('online-room-code-input').addEventListener('input', (event) => {
+  event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+});
+document.getElementById('online-room-code-input').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') joinOnlineRoom();
+});
+document.getElementById('online-room-copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(onlineRoom.code);
+    setOnlineRoomStatus('Room code copied. Send it to your friends.', 'good');
+  } catch (_) {
+    setOnlineRoomStatus(`Share this room code with your friends: ${onlineRoom.code}`, 'good');
+  }
+});
+document.getElementById('online-room-start').addEventListener('click', startOnlineRoomRace);
+document.getElementById('online-room-leave').addEventListener('click', () => leaveOnlineRoom());
+const onlineDifficultyDescriptions = {
+  easy: 'Relaxed pace with forgiving speed.',
+  medium: 'Balanced pace for a close race.',
+  hard: 'Fast pace that rewards clean driving.'
+};
+document.querySelectorAll('[data-online-difficulty]').forEach((button) => {
+  button.addEventListener('click', () => {
+    onlineDifficulty = button.dataset.onlineDifficulty;
+    document.querySelectorAll('[data-online-difficulty]').forEach((option) => {
+      const selected = option === button;
+      option.classList.toggle('is-selected', selected);
+      option.setAttribute('aria-pressed', String(selected));
+    });
+    document.getElementById('online-difficulty-summary').textContent =
+      onlineDifficultyDescriptions[onlineDifficulty] || onlineDifficultyDescriptions.medium;
+  });
+});
+document.getElementById('online-start-bot-race').addEventListener('click', () => {
+  incomingTrafficMode = false;
+  startOnlineCircuit(true);
+});
+document.getElementById('online-start-practice').addEventListener('click', () => {
+  incomingTrafficMode = false;
+  startOnlineCircuit(false);
+});
+document.getElementById('online-race-again').addEventListener('click', () => {
+  if (onlineRoom.connected) {
+    setOnlineRoomStatus(onlineRoom.isHost
+      ? 'Room ready. Start another race when every driver is back.'
+      : 'You are back in the room. Wait for the host to start again.', 'good');
+    updateOnlineRoomUI();
+    showMenuPage('online-drive-page');
+    overlay.classList.remove('hide');
+    return;
+  }
+  startOnlineCircuit(true);
+});
+document.getElementById('online-result-home').addEventListener('click', returnToHome);
 document.getElementById('mode-incoming-endless').addEventListener('click', () => {
   incomingTrafficMode = true;
   resetIncomingTraffic();
@@ -6107,6 +6333,10 @@ try {
 
 document.querySelectorAll('[data-menu-back]').forEach((button) => {
   button.addEventListener('click', () => showMenuPage('home'));
+});
+document.getElementById('online-menu-back')?.addEventListener('click', () => {
+  if (onlineRoom.connected) leaveOnlineRoom();
+  showMenuPage('modes-page');
 });
 
 
@@ -7464,6 +7694,515 @@ function extendRoad(targetCount) {
 
 extendRoad(1400);
 
+const baseRoadNodes = roadNodes.map((node) => ({ ...node }));
+const baseRoadTrees = trees.map((tree) => ({ ...tree }));
+let onlineCircuitMode = false;
+let onlineCircuitLapNodes = 0;
+const ONLINE_RACE_LAPS = 3;
+let onlineDifficulty = 'medium';
+let onlineBot = { enabled: false, difficulty: 'medium', node: 0, speed: 0, laneOffset: 42 };
+let onlineLastHudLap = 0;
+
+const ONLINE_BOT_PACES = {
+  easy: { speed: 4.1, variation: 0.16 },
+  medium: { speed: 5.25, variation: 0.09 },
+  hard: { speed: 6.35, variation: 0.035 }
+};
+
+const ONLINE_ROOM_MAX_PLAYERS = 4;
+const ONLINE_ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const onlineRoom = {
+  channel: null,
+  code: '',
+  driverId: '',
+  isHost: false,
+  connecting: false,
+  connected: false,
+  raceActive: false,
+  players: [],
+  peers: new Map(),
+  lastBroadcastAt: 0,
+  startTimer: 0
+};
+
+function setOnlineRoomStatus(message, tone = '') {
+  const status = document.getElementById('online-room-status');
+  if (!status) return;
+  status.textContent = message;
+  status.classList.toggle('is-error', tone === 'error');
+  status.classList.toggle('is-good', tone === 'good');
+}
+
+function makeOnlineRoomCode() {
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => ONLINE_ROOM_CODE_ALPHABET[byte % ONLINE_ROOM_CODE_ALPHABET.length]).join('');
+}
+
+function getOnlineRoomPlayers(channel = onlineRoom.channel) {
+  if (!channel) return [];
+  const values = Object.values(channel.presenceState()).flat();
+  const unique = new Map();
+  values.forEach((value) => {
+    if (value?.driverId && typeof value.name === 'string') unique.set(value.driverId, value);
+  });
+  return [...unique.values()].slice(0, ONLINE_ROOM_MAX_PLAYERS);
+}
+
+function updateOnlineRoomUI() {
+  const actions = document.getElementById('online-room-actions');
+  const lobby = document.getElementById('online-room-lobby');
+  const codeEl = document.getElementById('online-room-code');
+  const roster = document.getElementById('online-room-roster');
+  const count = document.getElementById('online-room-count');
+  const startButton = document.getElementById('online-room-start');
+  const hostNote = document.getElementById('online-room-host-note');
+  const hud = document.getElementById('online-room-hud');
+  const hudCode = document.getElementById('online-room-hud-code');
+  const hudPlayers = document.getElementById('online-room-hud-players');
+  const previewBadge = document.getElementById('multiplayer-test-badge');
+  const soloOptions = document.getElementById('online-solo-options');
+  const createButton = document.getElementById('online-create-room');
+  const joinButton = document.getElementById('online-join-room');
+  const hasRoom = onlineRoom.connected;
+
+  if (actions) actions.hidden = hasRoom;
+  if (soloOptions) soloOptions.hidden = hasRoom || onlineRoom.connecting;
+  if (createButton) createButton.disabled = onlineRoom.connecting;
+  if (joinButton) joinButton.disabled = onlineRoom.connecting;
+  if (lobby) lobby.hidden = !hasRoom;
+  if (codeEl && hasRoom) codeEl.textContent = onlineRoom.code;
+  if (roster) {
+    roster.replaceChildren();
+    onlineRoom.players.forEach((player) => {
+      const item = document.createElement('li');
+      item.textContent = `${player.name}${player.role === 'host' ? ' • HOST' : ''}`;
+      roster.append(item);
+    });
+  }
+  if (count) count.textContent = `${onlineRoom.players.length} / ${ONLINE_ROOM_MAX_PLAYERS}`;
+  if (startButton) {
+    startButton.hidden = !onlineRoom.isHost;
+    startButton.disabled = !onlineRoom.isHost || onlineRoom.players.length < 2 || onlineRoom.raceActive;
+  }
+  if (hostNote) {
+    hostNote.textContent = onlineRoom.isHost
+      ? onlineRoom.players.length < 2
+        ? 'Share the room code. The race starts when another driver joins.'
+        : 'Two or more drivers are ready. Start the race when you are ready.'
+      : 'Waiting for the room host to start the race…';
+  }
+  if (hud) hud.hidden = !hasRoom || !onlineRoom.raceActive;
+  if (hudCode) hudCode.textContent = onlineRoom.code;
+  if (hudPlayers) hudPlayers.textContent = `${onlineRoom.players.length} DRIVERS`;
+  if (previewBadge) previewBadge.hidden = !MULTIPLAYER_TEST_MODE || hasRoom;
+}
+
+function refreshOnlineRoomPresence(channel) {
+  if (onlineRoom.channel !== channel) return;
+  onlineRoom.players = getOnlineRoomPlayers(channel);
+  const presentIds = new Set(onlineRoom.players.map((player) => player.driverId));
+  for (const id of onlineRoom.peers.keys()) {
+    if (!presentIds.has(id)) onlineRoom.peers.delete(id);
+  }
+  updateOnlineRoomUI();
+
+  const hostPresent = onlineRoom.players.some((player) => player.role === 'host');
+  if (onlineRoom.connected && !onlineRoom.isHost && !hostPresent) {
+    setOnlineRoomStatus('The room host left. This temporary room has closed.', 'error');
+    leaveOnlineRoom(false);
+    if (gameMode === 'online' && gameStarted) {
+      gameStarted = false;
+      gamePaused = false;
+      onlineBot.enabled = false;
+      clearDrivingKeys();
+      syncRainAmbience();
+      stopThunderSound();
+      showMenuPage('online-drive-page');
+      overlay.classList.remove('hide');
+    }
+  }
+}
+
+function waitForOnlineRoomHost(channel, timeoutMs = 2200) {
+  return new Promise((resolve) => {
+    const startedAt = Date.now();
+    const check = () => {
+      const players = getOnlineRoomPlayers(channel);
+      if (players.some((player) => player.role === 'host')) return resolve(players);
+      if (Date.now() - startedAt >= timeoutMs) return resolve(players);
+      setTimeout(check, 150);
+    };
+    check();
+  });
+}
+
+async function connectOnlineRoom(code, isHost) {
+  if (!cloudClient) throw new Error('Realtime is unavailable on this build. Open the hosted game with its Supabase connection to use rooms.');
+  if (onlineRoom.connected) await leaveOnlineRoom();
+  onlineRoom.connecting = true;
+  updateOnlineRoomUI();
+  setOnlineRoomStatus(isHost ? 'Creating your room…' : 'Looking for that room…');
+  const driverId = crypto.randomUUID();
+  const channel = cloudClient.channel(`zen-circuit-${code}`, {
+    config: {
+      private: false,
+      broadcast: { self: false, ack: false },
+      presence: { key: driverId }
+    }
+  });
+
+  onlineRoom.channel = channel;
+  onlineRoom.code = code;
+  onlineRoom.driverId = driverId;
+  onlineRoom.isHost = isHost;
+  onlineRoom.connected = false;
+  onlineRoom.connecting = true;
+  onlineRoom.raceActive = false;
+  onlineRoom.players = [];
+  onlineRoom.peers.clear();
+  channel
+    .on('presence', { event: 'sync' }, () => refreshOnlineRoomPresence(channel))
+    .on('broadcast', { event: 'driver' }, ({ payload }) => receiveOnlineDriver(payload))
+    .on('broadcast', { event: 'race-start' }, ({ payload }) => {
+      if (payload?.startAt && !onlineRoom.isHost) scheduleOnlineRoomStart(payload.startAt);
+    })
+    .on('broadcast', { event: 'race-finish' }, ({ payload }) => {
+      if (payload?.driverId && onlineRoom.raceActive) finishOnlineCircuitRace(payload);
+    })
+    .on('broadcast', { event: 'room-close' }, () => {
+      if (!onlineRoom.isHost) {
+        setOnlineRoomStatus('The room host closed the room.', 'error');
+        leaveOnlineRoom(false);
+      }
+    });
+
+  const subscribeStatus = await new Promise((resolve) => {
+    const timer = setTimeout(() => resolve('SUBSCRIBE_TIMEOUT'), 10000);
+    channel.subscribe((status) => {
+      if (status === 'SUBSCRIBED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        clearTimeout(timer);
+        resolve(status);
+      }
+    });
+  });
+  if (subscribeStatus !== 'SUBSCRIBED') {
+    await cloudClient.removeChannel(channel);
+    onlineRoom.channel = null;
+    onlineRoom.connecting = false;
+    updateOnlineRoomUI();
+    throw new Error(subscribeStatus === 'SUBSCRIBE_TIMEOUT'
+      ? 'The room service did not respond. Check your connection and try again.'
+      : 'Supabase Realtime rejected the room connection. Check that public Realtime channels are enabled.');
+  }
+
+  if (isHost) {
+    if (getOnlineRoomPlayers(channel).length) {
+      await cloudClient.removeChannel(channel);
+      onlineRoom.channel = null;
+      onlineRoom.connecting = false;
+      updateOnlineRoomUI();
+      throw new Error('That invite code is already in use. Create a new room and share its code.');
+    }
+    const trackStatus = await channel.track({ driverId, name: playerName, role: 'host' });
+    if (trackStatus !== 'ok') throw new Error('Could not register you in the room. Please try again.');
+  } else {
+    const players = await waitForOnlineRoomHost(channel);
+    if (!players.some((player) => player.role === 'host')) {
+      await cloudClient.removeChannel(channel);
+      onlineRoom.channel = null;
+      onlineRoom.connecting = false;
+      updateOnlineRoomUI();
+      throw new Error('No active room uses that code. Check it with the host and try again.');
+    }
+    if (players.length >= ONLINE_ROOM_MAX_PLAYERS) {
+      await cloudClient.removeChannel(channel);
+      onlineRoom.channel = null;
+      onlineRoom.connecting = false;
+      updateOnlineRoomUI();
+      throw new Error('That room is full (maximum 4 drivers).');
+    }
+    const trackStatus = await channel.track({ driverId, name: playerName, role: 'driver' });
+    if (trackStatus !== 'ok') throw new Error('Could not join that room. Please try again.');
+  }
+
+  onlineRoom.connecting = false;
+  onlineRoom.connected = true;
+  onlineRoom.players = getOnlineRoomPlayers(channel);
+  refreshOnlineRoomPresence(channel);
+  setOnlineRoomStatus(isHost
+    ? 'Room created. Share the code with the drivers you want to invite.'
+    : 'Connected to the room. Wait for the host to start the race.', 'good');
+  updateOnlineRoomUI();
+}
+
+async function createOnlineRoom() {
+  if (onlineRoom.connected || onlineRoom.connecting) return;
+  try {
+    await connectOnlineRoom(makeOnlineRoomCode(), true);
+  } catch (error) {
+    onlineRoom.connecting = false;
+    if (onlineRoom.channel && !onlineRoom.connected) {
+      await cloudClient?.removeChannel(onlineRoom.channel);
+      onlineRoom.channel = null;
+    }
+    updateOnlineRoomUI();
+    console.error('Create online room failed:', error);
+    setOnlineRoomStatus(error.message || 'Could not create the room.', 'error');
+  }
+}
+
+async function joinOnlineRoom() {
+  if (onlineRoom.connected || onlineRoom.connecting) return;
+  const input = document.getElementById('online-room-code-input');
+  const code = String(input?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) {
+    setOnlineRoomStatus('Enter the six-character room code.', 'error');
+    return;
+  }
+  try {
+    await connectOnlineRoom(code, false);
+  } catch (error) {
+    onlineRoom.connecting = false;
+    if (onlineRoom.channel && !onlineRoom.connected) {
+      await cloudClient?.removeChannel(onlineRoom.channel);
+      onlineRoom.channel = null;
+    }
+    updateOnlineRoomUI();
+    console.error('Join online room failed:', error);
+    setOnlineRoomStatus(error.message || 'Could not join that room.', 'error');
+  }
+}
+
+async function leaveOnlineRoom(closeForGuests = true) {
+  const channel = onlineRoom.channel;
+  if (!channel) return;
+  if (onlineRoom.startTimer) clearTimeout(onlineRoom.startTimer);
+  onlineRoom.startTimer = 0;
+  if (onlineRoom.isHost && closeForGuests && onlineRoom.connected) {
+    await Promise.race([
+      channel.send({ type: 'broadcast', event: 'room-close', payload: { reason: 'host-left' } }).catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 220))
+    ]);
+  }
+  onlineRoom.connected = false;
+  onlineRoom.connecting = false;
+  onlineRoom.raceActive = false;
+  onlineRoom.channel = null;
+  onlineRoom.players = [];
+  onlineRoom.peers.clear();
+  if (cloudClient) await cloudClient.removeChannel(channel);
+  updateOnlineRoomUI();
+}
+
+function scheduleOnlineRoomStart(startAt) {
+  if (!onlineRoom.connected || !onlineRoom.channel) return;
+  if (onlineRoom.startTimer) clearTimeout(onlineRoom.startTimer);
+  const delay = Math.max(0, Math.min(8000, startAt - Date.now()));
+  onlineRoom.startTimer = setTimeout(() => {
+    onlineRoom.startTimer = 0;
+    if (!onlineRoom.connected) return;
+    onlineBot.enabled = false;
+    startOnlineCircuit(false);
+    onlineRoom.raceActive = true;
+    updateRaceHUDMode();
+    updateOnlineRoomUI();
+  }, delay);
+}
+
+async function startOnlineRoomRace() {
+  if (!onlineRoom.connected || !onlineRoom.isHost || onlineRoom.players.length < 2 || onlineRoom.raceActive) return;
+  const startAt = Date.now() + 3000;
+  try {
+    const status = await onlineRoom.channel.send({
+      type: 'broadcast',
+      event: 'race-start',
+      payload: { startAt }
+    });
+    if (status !== 'ok') throw new Error('The start signal did not reach the room. Try again.');
+    scheduleOnlineRoomStart(startAt);
+  } catch (error) {
+    setOnlineRoomStatus(error.message || 'Could not start the room race.', 'error');
+  }
+}
+
+function broadcastOnlineDriverState(now = Date.now()) {
+  if (!onlineRoom.connected || !onlineRoom.raceActive || !gameStarted || now - onlineRoom.lastBroadcastAt < 100) return;
+  onlineRoom.lastBroadcastAt = now;
+  onlineRoom.channel.send({
+    type: 'broadcast',
+    event: 'driver',
+    payload: {
+      driverId: onlineRoom.driverId,
+      name: playerName.slice(0, 16),
+      x: car.x,
+      y: car.y,
+      angle: car.angle,
+      speed: car.speed,
+      drift: car.driftAngle,
+      lap: onlineCircuitLapNodes ? Math.floor(lastClosestNode / onlineCircuitLapNodes) + 1 : 1
+    }
+  }).catch((error) => console.error('Room state broadcast failed:', error));
+}
+
+function receiveOnlineDriver(payload) {
+  if (!onlineRoom.connected || !payload || payload.driverId === onlineRoom.driverId) return;
+  if (typeof payload.driverId !== 'string' || typeof payload.name !== 'string' ||
+      ![payload.x, payload.y, payload.angle, payload.speed].every(Number.isFinite) ||
+      Math.abs(payload.x) > 100000 || Math.abs(payload.y) > 100000) return;
+  const now = performance.now();
+  const previous = onlineRoom.peers.get(payload.driverId);
+  onlineRoom.peers.set(payload.driverId, {
+    driverId: payload.driverId,
+    name: payload.name.slice(0, 16),
+    previousX: previous?.x ?? payload.x,
+    previousY: previous?.y ?? payload.y,
+    previousAngle: previous?.angle ?? payload.angle,
+    x: payload.x,
+    y: payload.y,
+    angle: payload.angle,
+    speed: Math.max(0, Math.min(40, payload.speed)),
+    drift: Number.isFinite(payload.drift) ? payload.drift : 0,
+    lap: Number.isFinite(payload.lap) ? payload.lap : 1,
+    receivedAt: now
+  });
+}
+
+function drawOnlineRemoteDrivers() {
+  if (!onlineRoom.connected || !onlineRoom.raceActive || gamePaused) return;
+  const now = performance.now();
+  for (const peer of onlineRoom.peers.values()) {
+    if (now - peer.receivedAt > 2500) continue;
+    const t = Math.max(0, Math.min(1, (now - peer.receivedAt) / 100));
+    let angleDelta = peer.angle - peer.previousAngle;
+    while (angleDelta > Math.PI) angleDelta -= Math.PI * 2;
+    while (angleDelta < -Math.PI) angleDelta += Math.PI * 2;
+    const x = peer.previousX + (peer.x - peer.previousX) * t;
+    const y = peer.previousY + (peer.y - peer.previousY) * t;
+    const angle = peer.previousAngle + angleDelta * t;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.globalAlpha = 0.98;
+    ctx.fillStyle = 'rgba(0,0,0,.62)';
+    ctx.beginPath();
+    ctx.ellipse(0, 3, 26, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#07111b';
+    ctx.beginPath();
+    ctx.roundRect(-23, -14, 46, 28, 7);
+    ctx.fill();
+    ctx.fillStyle = `hsl(${(Array.from(peer.driverId).reduce((sum, char) => sum + char.charCodeAt(0), 0) * 31) % 360} 72% 54%)`;
+    ctx.beginPath();
+    ctx.roundRect(-21, -11, 42, 22, 6);
+    ctx.fill();
+    ctx.fillStyle = '#101b26';
+    ctx.beginPath();
+    ctx.roundRect(-6, -8, 17, 16, 4);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(224,247,255,.92)';
+    ctx.fillRect(16, -7, 3, 5);
+    ctx.fillRect(16, 2, 3, 5);
+    ctx.fillStyle = '#fb7185';
+    ctx.fillRect(-19, -8, 3, 5);
+    ctx.fillRect(-19, 3, 3, 5);
+    ctx.save();
+    ctx.rotate(-angle);
+    ctx.fillStyle = 'rgba(5,11,18,.94)';
+    ctx.strokeStyle = 'rgba(255,255,255,.54)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(-42, -39, 84, 16, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = '800 9px system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(peer.name.toUpperCase(), 0, -31, 78);
+    ctx.restore();
+    ctx.restore();
+  }
+}
+
+function buildOnlineCircuitRoad() {
+  // A compact F1/rally-style course: long straights, broad hairpins, and a
+  // tighter infield section. Catmull-Rom interpolation keeps it drivable.
+  const controls = [
+    [-1320, 1200], [-600, 1450], [350, 1450], [1120, 1320], [1510, 930],
+    [1480, 520], [1120, 260], [650, 310], [300, 120], [240, -240],
+    [620, -520], [1200, -610], [1530, -930], [1480, -1320], [1080, -1580],
+    [350, -1660], [-420, -1600], [-1120, -1430], [-1530, -1080],
+    [-1580, -620], [-1300, -300], [-760, -270], [-300, -480], [-110, -120],
+    [-300, 350], [-820, 650], [-1330, 470], [-1510, 820], [-1320, 1200]
+  ];
+  const dense = [];
+  const steps = 18;
+  for (let i = 0; i < controls.length - 1; i++) {
+    const p0 = controls[Math.max(0, i - 1)];
+    const p1 = controls[i];
+    const p2 = controls[i + 1];
+    const p3 = controls[Math.min(controls.length - 1, i + 2)];
+    for (let step = 0; step < steps; step++) {
+      const t = step / steps;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const point = [0, 1].map((axis) => 0.5 * (
+        2 * p1[axis] + (-p0[axis] + p2[axis]) * t +
+        (2 * p0[axis] - 5 * p1[axis] + 4 * p2[axis] - p3[axis]) * t2 +
+        (-p0[axis] + 3 * p1[axis] - 3 * p2[axis] + p3[axis]) * t3
+      ));
+      dense.push({ x: point[0] - controls[0][0], y: point[1] - controls[0][1] });
+    }
+  }
+
+  const lap = [dense[0]];
+  let distanceToNext = ROAD_NODE_DIST;
+  for (let i = 1; i <= dense.length; i++) {
+    const a = dense[i - 1];
+    const b = dense[i % dense.length];
+    const segmentLength = Math.hypot(b.x - a.x, b.y - a.y);
+    let walked = 0;
+    while (segmentLength > 0 && walked + distanceToNext <= segmentLength) {
+      walked += distanceToNext;
+      const t = walked / segmentLength;
+      lap.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      distanceToNext = ROAD_NODE_DIST;
+    }
+    distanceToNext -= segmentLength - walked;
+  }
+
+  onlineCircuitLapNodes = lap.length;
+  roadNodes.splice(0, roadNodes.length);
+  // Repeat the same closed course so the existing driving simulation can
+  // keep its forward node index while the car completes lap after lap.
+  for (let lapIndex = 0; lapIndex < 80; lapIndex++) {
+    lap.forEach((point) => roadNodes.push({ ...point }));
+  }
+
+  trees.splice(0, trees.length);
+  treeSpatialGrid.clear();
+  for (let i = 6; i < lap.length; i += 9) {
+    const before = lap[i - 1];
+    const after = lap[(i + 1) % lap.length];
+    generateTreesForNode(i, lap[i].x, lap[i].y, Math.atan2(after.y - before.y, after.x - before.x));
+  }
+  roadPathNeedsRebuild = true;
+  roadPathCenterBucket = -1;
+}
+
+function restoreCruiseRoad() {
+  if (!onlineCircuitMode) return;
+  onlineCircuitMode = false;
+  roadNodes.splice(0, roadNodes.length, ...baseRoadNodes.map((node) => ({ ...node })));
+  trees.splice(0, trees.length, ...baseRoadTrees.map((tree) => ({ ...tree })));
+  treeSpatialGrid.clear();
+  trees.forEach(indexTree);
+  onlineCircuitLapNodes = 0;
+  roadPathNeedsRebuild = true;
+  roadPathCenterBucket = -1;
+}
+
 const incomingTrafficCars = [];
 const INCOMING_TRAFFIC_PAINTS = ['#e11d48', '#38bdf8', '#facc15', '#22c55e', '#f8fafc', '#a855f7'];
 let incomingTrafficNextSpawnAt = 0;
@@ -7495,6 +8234,163 @@ function roadPointAt(nodePosition, laneOffset) {
     y: centerY + normalY * laneOffset,
     angle: Math.atan2(-tangentY, -tangentX)
   };
+}
+
+function updateOnlineBot(frameScale) {
+  if (gameMode !== 'online' || !onlineBot.enabled || !gameStarted) return;
+  const pace = ONLINE_BOT_PACES[onlineBot.difficulty] || ONLINE_BOT_PACES.medium;
+  const sampleIndex = Math.max(2, Math.floor(onlineBot.node));
+  const before = roadNodes[sampleIndex - 2];
+  const after = roadNodes[sampleIndex + 3];
+  let corner = 0;
+  if (before && after) {
+    const headingBefore = Math.atan2(
+      roadNodes[sampleIndex].y - before.y,
+      roadNodes[sampleIndex].x - before.x
+    );
+    const headingAfter = Math.atan2(
+      after.y - roadNodes[sampleIndex].y,
+      after.x - roadNodes[sampleIndex].x
+    );
+    corner = Math.abs(Math.atan2(
+      Math.sin(headingAfter - headingBefore),
+      Math.cos(headingAfter - headingBefore)
+    ));
+  }
+  const smoothPace = 1 - Math.min(0.3, corner * 0.34);
+  const smallVariation = Math.sin(onlineBot.node * 0.045) * pace.variation;
+  const targetSpeed = pace.speed * smoothPace * (1 + smallVariation);
+  onlineBot.speed += (targetSpeed - onlineBot.speed) * Math.min(1, frameScale * 0.08);
+  onlineBot.node = Math.min(
+    roadNodes.length - 3,
+    onlineBot.node + onlineBot.speed * frameScale / ROAD_NODE_DIST
+  );
+
+  if (onlineBot.node >= onlineCircuitLapNodes * ONLINE_RACE_LAPS) {
+    finishOnlineCircuitRace(lastClosestNode >= onlineCircuitLapNodes * ONLINE_RACE_LAPS ? 'player' : 'bot');
+  }
+}
+
+function updateOnlineRaceHUD() {
+  const raceIsActive = onlineBot.enabled || (onlineRoom.connected && onlineRoom.raceActive);
+  if (gameMode !== 'online' || !raceIsActive || !onlineCircuitLapNodes) return;
+  const currentLap = Math.min(ONLINE_RACE_LAPS, Math.floor(lastClosestNode / onlineCircuitLapNodes) + 1);
+  if (currentLap === onlineLastHudLap) return;
+  onlineLastHudLap = currentLap;
+  const lapBadge = document.getElementById('hud-time-checkpoints');
+  if (lapBadge) lapBadge.textContent = `LAP ${currentLap}/${ONLINE_RACE_LAPS}`;
+  const previewBadge = document.getElementById('online-preview-lap');
+  if (previewBadge) {
+    const rival = onlineRoom.connected ? `${onlineRoom.players.length} DRIVERS` : onlineBot.enabled ? `BOT ${onlineBot.difficulty.toUpperCase()}` : 'PRACTICE';
+    previewBadge.textContent = `LAP ${currentLap}/${ONLINE_RACE_LAPS} • YOU + ${rival}`;
+  }
+}
+
+function finishOnlineCircuitRace(winner) {
+  if (!gameStarted || gameMode !== 'online') return;
+  gameStarted = false;
+  gamePaused = false;
+  clearDrivingKeys();
+  const finishMs = Math.max(0, Date.now() - startTime - totalPausedMs);
+  const roomResult = winner && typeof winner === 'object';
+  const won = roomResult ? winner.driverId === onlineRoom.driverId : winner === 'player';
+  const resultTitle = document.getElementById('online-result-title');
+  const resultCopy = document.getElementById('online-result-copy');
+  const resultTime = document.getElementById('online-result-time');
+  const opponent = document.getElementById('online-result-opponent');
+  if (roomResult) {
+    onlineRoom.raceActive = false;
+    resultTitle.textContent = won ? 'YOU WIN' : `${String(winner.name || 'RIVAL').toUpperCase()} WINS`;
+    resultCopy.textContent = won ? 'You crossed the line first after three laps.' : `${winner.name || 'A rival'} reached the finish line first.`;
+    resultTime.textContent = formatRaceTime(Number.isFinite(winner.timeMs) ? winner.timeMs : finishMs);
+    opponent.textContent = `${onlineRoom.players.length} DRIVERS • ROOM ${onlineRoom.code}`;
+    document.getElementById('online-race-again').textContent = '↻  BACK TO ROOM';
+    setOnlineRoomStatus(won ? 'Race finished. The room stays open for another race.' : 'Race finished. Waiting in the room for the host.', 'good');
+    updateOnlineRoomUI();
+  } else {
+    resultTitle.textContent = won ? 'YOU WIN' : 'BOT WINS';
+    resultCopy.textContent = won
+      ? 'You crossed the line first after three laps.'
+      : 'The bot reached the finish line first. Try again or change its difficulty.';
+    resultTime.textContent = formatRaceTime(finishMs);
+    opponent.textContent = `BOT: ${onlineBot.difficulty.toUpperCase()}`;
+    document.getElementById('online-race-again').textContent = '↻  RACE AGAIN';
+  }
+  syncRainAmbience();
+  stopThunderSound();
+  showMenuPage('online-results-page');
+  overlay.classList.remove('hide');
+}
+
+// Local AI opponent for the circuit race; this does not connect to a real room.
+function drawMultiplayerTestPeer() {
+  if (gameMode !== 'online' || !onlineBot.enabled || !gameStarted || gamePaused) return;
+  const peerNodeIndex = Math.max(0, Math.min(roadNodes.length - 2, Math.floor(onlineBot.node)));
+  const a = roadNodes[peerNodeIndex];
+  const b = roadNodes[peerNodeIndex + 1];
+  if (!a || !b) return;
+  const point = roadPointAt(onlineBot.node, onlineBot.laneOffset);
+  if (!point) return;
+  point.angle = Math.atan2(b.y - a.y, b.x - a.x);
+  ctx.save();
+  ctx.translate(point.x, point.y);
+  ctx.rotate(point.angle);
+  ctx.globalAlpha = 0.96;
+  ctx.fillStyle = 'rgba(0,0,0,.62)';
+  ctx.beginPath();
+  ctx.ellipse(0, 3, 25, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#05080c';
+  ctx.beginPath();
+  ctx.roundRect(-22, -13, 44, 26, 7);
+  ctx.fill();
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath();
+  ctx.roundRect(-20, -10, 40, 20, 6);
+  ctx.fill();
+  ctx.fillStyle = '#101b26';
+  ctx.beginPath();
+  ctx.roundRect(-5, -8, 15, 16, 4);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(224,247,255,.82)';
+  ctx.fillRect(15, -7, 3, 5);
+  ctx.fillRect(15, 2, 3, 5);
+  ctx.fillStyle = '#fb7185';
+  ctx.fillRect(-18, -8, 3, 5);
+  ctx.fillRect(-18, 3, 3, 5);
+  ctx.save();
+  ctx.rotate(-point.angle);
+  ctx.fillStyle = 'rgba(3,10,18,.9)';
+  ctx.strokeStyle = 'rgba(125,211,252,.72)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(-36, -37, 72, 16, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#e0f2fe';
+  ctx.font = '800 9px system-ui,sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('BOT ' + onlineBot.difficulty.toUpperCase(), 0, -29);
+  ctx.restore();
+  ctx.restore();
+}
+
+function drawOnlineCircuitStartLine() {
+  if (!onlineCircuitMode || !onlineCircuitLapNodes) return;
+  const lapStart = Math.floor(lastClosestNode / onlineCircuitLapNodes) * onlineCircuitLapNodes;
+  const node = roadNodes[lapStart];
+  const next = roadNodes[lapStart + 1];
+  if (!node || !next) return;
+  const angle = Math.atan2(next.y - node.y, next.x - node.x);
+  ctx.save();
+  ctx.translate(node.x, node.y);
+  ctx.rotate(angle);
+  for (let tile = 0; tile < 10; tile++) {
+    ctx.fillStyle = tile % 2 ? '#f8fafc' : '#111827';
+    ctx.fillRect(-10, -ROAD_HALF_WIDTH + tile * 30, 20, 30);
+  }
+  ctx.restore();
 }
 
 function getIncomingTrafficViewBounds() {
@@ -8468,7 +9364,13 @@ function restartCar(notifyServer = true) {
   car.speed = 0;
   car.driftAngle = 0;
   car.steer = 0;
-  car.angle = -Math.PI / 2;
+  const startNode = onlineCircuitMode ? roadNodes[0] : null;
+  const nextStartNode = onlineCircuitMode ? roadNodes[1] : null;
+  car.x = startNode?.x || 0;
+  car.y = startNode?.y || 0;
+  car.angle = startNode && nextStartNode
+    ? Math.atan2(nextStartNode.y - startNode.y, nextStartNode.x - startNode.x)
+    : -Math.PI / 2;
 
   totalDistanceKm = 0;
 
@@ -8915,6 +9817,27 @@ function loop(frameTime) {
   }
   lastClosestNode = closestIdx;
 
+  if (gameMode === 'online') {
+    updateOnlineBot(frameScale);
+    if (!gameStarted) return;
+    if (onlineRoom.connected && onlineRoom.raceActive) broadcastOnlineDriverState();
+    if ((onlineBot.enabled || (onlineRoom.connected && onlineRoom.raceActive)) && lastClosestNode >= onlineCircuitLapNodes * ONLINE_RACE_LAPS) {
+      if (onlineRoom.connected && onlineRoom.raceActive) {
+        const result = {
+          driverId: onlineRoom.driverId,
+          name: playerName.slice(0, 16),
+          timeMs: Math.max(0, Date.now() - startTime - totalPausedMs)
+        };
+        onlineRoom.channel?.send({ type: 'broadcast', event: 'race-finish', payload: result }).catch(() => {});
+        finishOnlineCircuitRace(result);
+      } else {
+        finishOnlineCircuitRace('player');
+      }
+      return;
+    }
+    updateOnlineRaceHUD();
+  }
+
   if (gameMode === 'timeAttack' && timeAttackState === 'racing') {
     const targetNode = TIME_ATTACK_CHECKPOINT_NODES[timeAttackCheckpoint];
     if (lastClosestNode >= targetNode) {
@@ -9234,7 +10157,7 @@ function loop(frameTime) {
   }
 
   const lastNode = roadNodes[roadNodes.length - 1];
-  if (car.y < lastNode.y + 12000) {
+  if (!onlineCircuitMode && car.y < lastNode.y + 12000) {
     extendRoad(roadNodes.length + 320);
   }
 
@@ -9463,6 +10386,7 @@ function loop(frameTime) {
 
   // Draw the next checkpoint or finish gate along the existing road.
   drawTimeAttackGate();
+  drawOnlineCircuitStartLine();
 
   // Render Trees
   visibleTrees.length = 0;
@@ -9584,6 +10508,8 @@ function loop(frameTime) {
   drawTimeAttackGhost();
 
 
+  drawOnlineRemoteDrivers();
+  drawMultiplayerTestPeer();
 
   // Draw Drift Car
   ctx.save();
