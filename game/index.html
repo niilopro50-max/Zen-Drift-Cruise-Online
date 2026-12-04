@@ -4576,6 +4576,14 @@ body {
 .online-race-rules strong { color:#f6a66f; font-size:8px; letter-spacing:1.5px; }
 .online-result-card { margin:20px auto; max-width:330px; padding:22px; text-align:center; }
 .online-result-card strong { font-size:30px; letter-spacing:1px; }
+.online-room-results { display:grid; gap:5px; margin:16px 0 20px; }
+.online-room-results-head,.online-room-result-row { display:grid; grid-template-columns:52px minmax(0,1fr) 108px; align-items:center; gap:10px; padding:10px 12px; border:1px solid rgba(255,255,255,.08); border-radius:9px; background:rgba(255,255,255,.035); color:#f5eee9; font-size:11px; }
+.online-room-results-head { border-color:rgba(255,154,91,.18); background:rgba(249,115,22,.08); color:#ffc18d; font-size:8px; font-weight:900; letter-spacing:1.3px; }
+.online-room-result-row.is-winner { border-color:rgba(250,204,21,.36); background:linear-gradient(100deg,rgba(161,98,7,.2),rgba(255,255,255,.035)); }
+.online-room-result-row .place { color:#ffc18d; font-weight:950; }
+.online-room-result-row.is-winner .place { color:#facc15; }
+.online-room-result-row .driver-name { overflow:hidden; font-weight:850; text-overflow:ellipsis; white-space:nowrap; }
+.online-room-result-row .driver-time { color:#d7e8f7; font-variant-numeric:tabular-nums; text-align:right; }
 @media(max-width:560px) { .online-race-details { gap:6px; } .online-race-detail { padding:10px 8px; } .online-race-detail strong { font-size:10px; } .online-race-detail small { font-size:8px; } .online-track-picker { gap:5px; } .online-track-choice { min-height:50px; padding:8px 6px; } .online-track-choice strong { font-size:7px; letter-spacing:.3px; } .online-track-choice small { font-size:7px; } .online-bot-setup { padding:11px 9px; } .online-difficulty { min-height:57px; } #overlay:has(#menu-online-drive-page:not([hidden])) .ov-box,#overlay:has(#menu-online-results-page:not([hidden])) .ov-box { padding:24px 16px; max-height:94dvh; } }
 
 
@@ -4909,11 +4917,6 @@ body {
         <small>F1 / RALLY CIRCUIT • RACE FRIENDS OR BOTS</small>
       </button>
 
-      <button class="menu-mode-card mode-coming-soon" type="button" disabled>
-        <span>DRIFT CHALLENGE</span>
-        <small>COMING SOON</small>
-      </button>
-
       <button class="menu-back" data-menu-back type="button">← BACK TO MENU</button>
     </section>
 
@@ -4968,6 +4971,7 @@ body {
       <div class="ov-page-title">RACE <span id="online-result-title">FINISHED</span></div>
       <p class="ov-page-copy" id="online-result-copy">Your three-lap race is complete.</p>
       <div class="online-result-card"><span>WINNING TIME</span><strong id="online-result-time">00:00.00</strong><small id="online-result-opponent">BOT: MEDIUM</small></div>
+      <div id="online-room-results" class="online-room-results" hidden></div>
       <button class="ov-btn" id="online-race-again" type="button">↻ &nbsp; RACE AGAIN</button>
       <button class="menu-back" id="online-result-home" type="button">⌂ &nbsp; BACK TO HOME</button>
     </section>
@@ -5006,6 +5010,7 @@ body {
         <label class="game-setting-row" for="settings-touch-size"><span><b>Touch button size</b><small>Make mobile controls easier to reach.</small></span>
           <span class="game-setting-range"><input id="settings-touch-size" type="range" min="80" max="140" step="5" value="100"><output id="settings-touch-size-value" for="settings-touch-size">100%</output></span>
         </label>
+        <label class="game-setting-toggle"><span><b>Rotate camera in races</b><small>Turn the camera and minimap with the car.</small></span><input id="settings-race-camera-rotation" type="checkbox"></label>
         <label class="game-setting-toggle"><span><b>High contrast</b><small>Make controls and text clearer.</small></span><input id="settings-high-contrast" type="checkbox"></label>
         <label class="game-setting-toggle"><span><b>Reduce motion</b><small>Reduce menu movement and transitions.</small></span><input id="settings-reduced-motion" type="checkbox"></label>
       </div>
@@ -5193,6 +5198,7 @@ if (multiplayerTestBadge) multiplayerTestBadge.hidden = !MULTIPLAYER_TEST_MODE;
 const GRAPHICS_QUALITY_KEY = 'zen-drift-graphics-quality';
 const TOUCH_CONTROL_SIZE_KEY = 'zen-drift-touch-control-size';
 const ACCESSIBILITY_KEY = 'zen-drift-accessibility';
+const RACE_CAMERA_ROTATION_KEY = 'zen-drift-race-camera-rotation';
 const KEY_BINDINGS_KEY = 'zen-drift-key-bindings';
 const DEFAULT_KEY_BINDINGS = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', handbrake: 'Space' };
 const DEFAULT_KEY_ALIASES = { up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'], handbrake: [] };
@@ -5202,6 +5208,10 @@ let graphicsQuality = (() => {
     const stored = localStorage.getItem(GRAPHICS_QUALITY_KEY);
     return Object.prototype.hasOwnProperty.call(GRAPHICS_SCALE, stored) ? stored : 'balanced';
   } catch (_) { return 'balanced'; }
+})();
+let raceCameraRotationEnabled = (() => {
+  try { return localStorage.getItem(RACE_CAMERA_ROTATION_KEY) !== '0'; }
+  catch (_) { return true; }
 })();
 let w = window.innerWidth;
 let h = window.innerHeight;
@@ -5652,6 +5662,14 @@ document.getElementById('settings-reduced-motion')?.addEventListener('change', (
   accessibilitySettings.reducedMotion = event.target.checked;
   saveAccessibilitySettings();
 });
+const raceCameraRotationToggle = document.getElementById('settings-race-camera-rotation');
+if (raceCameraRotationToggle) {
+  raceCameraRotationToggle.checked = raceCameraRotationEnabled;
+  raceCameraRotationToggle.addEventListener('change', (event) => {
+    raceCameraRotationEnabled = event.target.checked;
+    try { localStorage.setItem(RACE_CAMERA_ROTATION_KEY, raceCameraRotationEnabled ? '1' : '0'); } catch (_) {}
+  });
+}
 ['settings-graphics-quality', 'touch-graphics-quality'].forEach((id) => {
   document.getElementById(id)?.addEventListener('change', (event) => setGraphicsQuality(event.target.value));
 });
@@ -5854,7 +5872,7 @@ function updateRaceStatus(message, visible = true) {
   } else if (isGo) {
     element.textContent = 'GO!';
     element.classList.add('race-countdown-go');
-  } else if (isCheckpoint) {
+  } else if (isCheckpoint || message.startsWith('FINISHED •')) {
     element.classList.add('race-checkpoint');
   }
 
@@ -7576,6 +7594,9 @@ let lastClosestNode = 0;
 // Camera
 let camX = 0;
 let camY = 0;
+let raceCameraAngle = -Math.PI / 2;
+let raceCameraLastCarAngle = -Math.PI / 2;
+let raceCameraStraightMs = 0;
 
 // Skid marks, mud tracks, spray particles, smoke particles, mud clods, and leaf particles
 const skids = [];
@@ -7746,7 +7767,7 @@ let onlineCircuitLapNodes = 0;
 const ONLINE_RACE_LAPS = 3;
 const ONLINE_TRACKS = {
   sunset: {
-    id: 'sunset', name: 'ZEN GRAND PRIX', biome: 'sunset', biomeName: 'SUNSET FOREST',
+    id: 'sunset', name: 'ZEN GRAND PRIX', biome: 'sunset', biomeName: 'SUNSET FOREST', startIndex: 2,
     controls: [
       [-1320, 1200], [-600, 1450], [350, 1450], [1120, 1320], [1510, 930],
       [1480, 520], [1120, 260], [650, 310], [300, 120], [240, -240],
@@ -7757,7 +7778,7 @@ const ONLINE_TRACKS = {
     ]
   },
   desert: {
-    id: 'desert', name: 'DUNE RALLY', biome: 'desert', biomeName: 'DESERT SANDS',
+    id: 'desert', name: 'DUNE RALLY', biome: 'desert', biomeName: 'DESERT SANDS', startIndex: 12,
     controls: [
       [-1420, 940], [-1020, 1420], [-260, 1570], [600, 1450], [1340, 1120],
       [1570, 520], [1280, 80], [590, -30], [120, -370], [240, -880],
@@ -7767,7 +7788,7 @@ const ONLINE_TRACKS = {
     ]
   },
   snow: {
-    id: 'snow', name: 'ALPINE SNOW GP', biome: 'snow', biomeName: 'SNOWY MOUNTAINS',
+    id: 'snow', name: 'ALPINE SNOW GP', biome: 'snow', biomeName: 'SNOWY MOUNTAINS', startIndex: 13,
     controls: [
       [-1360, 1280], [-760, 1510], [-70, 1410], [570, 1160], [1040, 780],
       [960, 340], [490, 170], [60, -80], [320, -460], [910, -590],
@@ -7785,6 +7806,9 @@ let onlineRaceCountdownLastNumber = null;
 let onlineMinimapLastDrawAt = 0;
 let onlineMinimapLegendKey = '';
 let onlineLastHudLap = 0;
+let onlineRoomRaceParticipants = [];
+let onlineRoomRaceResults = new Map();
+let onlineRoomDriverFinished = false;
 
 const ONLINE_BOT_PACES = {
   easy: { speedRatio: 0.70, variation: 0.11, cornerSlowdown: 0.30, response: 0.075 },
@@ -7943,6 +7967,20 @@ function updateOnlineRoomUI() {
 function refreshOnlineRoomPresence(channel) {
   if (onlineRoom.channel !== channel) return;
   onlineRoom.players = getOnlineRoomPlayers(channel);
+  if (onlineRoom.raceActive && onlineRoomRaceParticipants.length) {
+    onlineRoom.players.forEach((player) => {
+      if (player.finished === true && Number.isFinite(player.finishMs)) {
+        receiveOnlineRoomFinish({ driverId: player.driverId, name: player.name, timeMs: player.finishMs });
+      }
+    });
+    const presentIds = new Set(onlineRoom.players.map((player) => player.driverId));
+    onlineRoomRaceParticipants.forEach((player) => {
+      if (!presentIds.has(player.driverId) && !onlineRoomRaceResults.has(player.driverId)) {
+        onlineRoomRaceResults.set(player.driverId, { ...player, timeMs: 0, dnf: true });
+      }
+    });
+    maybeCompleteOnlineRoomRace();
+  }
   if (!onlineRoom.isHost) {
     const host = onlineRoom.players.find((player) => player.role === 'host');
     if (host?.mapId && ONLINE_TRACKS[host.mapId] && host.mapId !== onlineTrackId) setOnlineTrack(host.mapId, false);
@@ -8011,10 +8049,10 @@ async function connectOnlineRoom(code, isHost) {
     .on('presence', { event: 'sync' }, () => refreshOnlineRoomPresence(channel))
     .on('broadcast', { event: 'driver' }, ({ payload }) => receiveOnlineDriver(payload))
     .on('broadcast', { event: 'race-start' }, ({ payload }) => {
-      if (payload?.startAt && !onlineRoom.isHost) scheduleOnlineRoomStart(payload.startAt, payload.mapId);
+      if (payload?.startAt && !onlineRoom.isHost) scheduleOnlineRoomStart(payload.startAt, payload.mapId, payload.participants);
     })
     .on('broadcast', { event: 'race-finish' }, ({ payload }) => {
-      if (payload?.driverId && onlineRoom.raceActive) finishOnlineCircuitRace(payload);
+      if (payload?.driverId && onlineRoom.raceActive) receiveOnlineRoomFinish(payload);
     })
     .on('broadcast', { event: 'room-close' }, () => {
       if (!onlineRoom.isHost) {
@@ -8151,12 +8189,17 @@ async function leaveOnlineRoom(closeForGuests = true) {
   updateOnlineRoomUI();
 }
 
-function scheduleOnlineRoomStart(startAt, mapId = onlineRoom.mapId) {
+function scheduleOnlineRoomStart(startAt, mapId = onlineRoom.mapId, participants = onlineRoom.players) {
   if (!onlineRoom.connected || !onlineRoom.channel) return;
   if (onlineRoom.startTimer) clearTimeout(onlineRoom.startTimer);
   onlineRoom.startTimer = 0;
   if (!onlineRoom.connected) return;
   onlineRoom.raceStarting = true;
+  onlineRoomRaceParticipants = (Array.isArray(participants) ? participants : onlineRoom.players)
+    .filter((player) => player?.driverId)
+    .map((player) => ({ driverId: player.driverId, name: String(player.name || 'DRIVER').slice(0, 16) }));
+  onlineRoomRaceResults = new Map();
+  onlineRoomDriverFinished = false;
   setOnlineTrack(ONLINE_TRACKS[mapId] ? mapId : 'sunset', false);
   onlineBot.enabled = false;
   startOnlineCircuit(false, startAt);
@@ -8170,6 +8213,9 @@ async function startOnlineRoomRace() {
   try {
     onlineRoom.raceStarting = true;
     updateOnlineRoomUI();
+    const participants = onlineRoom.players
+      .filter((player) => player?.driverId)
+      .map((player) => ({ driverId: player.driverId, name: String(player.name || 'DRIVER').slice(0, 16) }));
     const presenceStatus = await onlineRoom.channel.track({
       driverId: onlineRoom.driverId,
       name: playerName,
@@ -8182,13 +8228,13 @@ async function startOnlineRoomRace() {
     const status = await onlineRoom.channel.send({
       type: 'broadcast',
       event: 'race-start',
-      payload: { startAt, mapId: onlineRoom.mapId }
+      payload: { startAt, mapId: onlineRoom.mapId, participants }
     });
     if (status !== 'ok') {
       await onlineRoom.channel.track({ driverId: onlineRoom.driverId, name: playerName, role: 'host', raceActive: false, mapId: onlineRoom.mapId });
       throw new Error('The start signal did not reach the room. Try again.');
     }
-    scheduleOnlineRoomStart(startAt, onlineRoom.mapId);
+    scheduleOnlineRoomStart(startAt, onlineRoom.mapId, participants);
   } catch (error) {
     onlineRoom.raceStarting = false;
     if (onlineRoom.connected && onlineRoom.channel) {
@@ -8249,7 +8295,9 @@ function receiveOnlineDriver(payload) {
 function getOnlineRoomPositionLabel() {
   if (!onlineRoom.connected || !onlineRoom.raceActive) return `P1/${Math.max(1, onlineRoom.players.length)}`;
   const now = performance.now();
-  const opponents = [...onlineRoom.peers.values()].filter((peer) => now - peer.receivedAt < 2500);
+  const opponents = [...onlineRoom.peers.values()].filter((peer) =>
+    now - peer.receivedAt < 2500 || onlineRoomRaceResults.has(peer.driverId)
+  );
   const localProgress = Math.max(0, lastClosestNode);
   const ahead = opponents.filter((peer) => peer.progress > localProgress).length;
   return `P${ahead + 1}/${Math.max(opponents.length + 1, onlineRoom.players.length)}`;
@@ -8290,6 +8338,12 @@ function getOnlineDriverColor(driverId) {
   return `hsl(${(hash * 31) % 360} 72% 54%)`;
 }
 
+function isOnlineCircuitRace() {
+  return gameMode === 'online' && onlineCircuitMode && (
+    onlineBot.enabled || onlineRoom.raceActive || onlineRoom.raceStarting
+  );
+}
+
 function drawOnlineMinimap(now = Date.now()) {
   const panel = document.getElementById('online-minimap-panel');
   const minimap = document.getElementById('online-minimap');
@@ -8309,18 +8363,55 @@ function drawOnlineMinimap(now = Date.now()) {
   map.fillStyle = 'rgba(11,17,25,.96)';
   map.fillRect(0, 0, width, height);
 
-  const controlOrigin = track.controls[0];
-  const points = track.controls.slice(0, -1).map(([x, y]) => ({ x: x - controlOrigin[0], y: y - controlOrigin[1] }));
+  // Match the route order and origin used by the road builder so the minimap's
+  // start/finish marker sits at the same place as the in-world gate.
+  const originalControls = track.controls.slice(0, -1);
+  const startIndex = Math.max(0, Math.min(originalControls.length - 1, track.startIndex || 0));
+  const orderedControls = [
+    ...originalControls.slice(startIndex),
+    ...originalControls.slice(0, startIndex)
+  ];
+  const controlOrigin = orderedControls[0];
+  const raceCameraActive = isOnlineCircuitRace() && !garagePreviewMode;
+  const raceCameraRotationActive = raceCameraActive && raceCameraRotationEnabled;
+  const mapRotation = raceCameraRotationActive ? -raceCameraAngle - Math.PI / 2 : 0;
+  const mapCos = Math.cos(mapRotation);
+  const mapSin = Math.sin(mapRotation);
+  const rotateForRaceView = (point) => {
+    if (!raceCameraRotationActive) return point;
+    const dx = point.x - centerX;
+    const dy = point.y - centerY;
+    return {
+      x: centerX + dx * mapCos - dy * mapSin,
+      y: centerY + dx * mapSin + dy * mapCos
+    };
+  };
+  const rawPoints = orderedControls.map(([x, y]) => ({
+    x: x - controlOrigin[0],
+    y: y - controlOrigin[1]
+  }));
+  const rawMinX = Math.min(...rawPoints.map(point => point.x));
+  const rawMaxX = Math.max(...rawPoints.map(point => point.x));
+  const rawMinY = Math.min(...rawPoints.map(point => point.y));
+  const rawMaxY = Math.max(...rawPoints.map(point => point.y));
+  const centerX = (rawMinX + rawMaxX) / 2;
+  const centerY = (rawMinY + rawMaxY) / 2;
+  const routeRadius = Math.max(1, ...rawPoints.map(point => Math.hypot(point.x - centerX, point.y - centerY)));
+  const points = rawPoints.map(rotateForRaceView);
   const minX = Math.min(...points.map(point => point.x));
   const maxX = Math.max(...points.map(point => point.x));
   const minY = Math.min(...points.map(point => point.y));
   const maxY = Math.max(...points.map(point => point.y));
-  const scale = Math.min((width - 42) / Math.max(1, maxX - minX), (height - 38) / Math.max(1, maxY - minY));
-  const left = (width - (maxX - minX) * scale) / 2;
-  const top = (height - (maxY - minY) * scale) / 2;
+  const scale = raceCameraActive
+    ? Math.min((width - 42) / (routeRadius * 2), (height - 38) / (routeRadius * 2))
+    : Math.min((width - 42) / Math.max(1, maxX - minX), (height - 38) / Math.max(1, maxY - minY));
+  const left = raceCameraActive ? width / 2 - centerX * scale : (width - (maxX - minX) * scale) / 2;
+  const top = raceCameraActive ? height / 2 - centerY * scale : (height - (maxY - minY) * scale) / 2;
   // Canvas world Y grows downward, so keep the minimap in the same orientation
   // as the playable circuit instead of vertically mirroring the route.
-  const toMap = point => ({ x: left + (point.x - minX) * scale, y: top + (point.y - minY) * scale });
+  const toMap = point => raceCameraActive
+    ? { x: width / 2 + (point.x - centerX) * scale, y: height / 2 + (point.y - centerY) * scale }
+    : { x: left + (point.x - minX) * scale, y: top + (point.y - minY) * scale };
 
   map.lineCap = 'round';
   map.lineJoin = 'round';
@@ -8342,6 +8433,15 @@ function drawOnlineMinimap(now = Date.now()) {
   map.lineWidth = 1.5;
   map.stroke();
   map.setLineDash([]);
+
+  const startPoint = toMap(points[0]);
+  map.beginPath();
+  map.arc(startPoint.x, startPoint.y, 5, 0, Math.PI * 2);
+  map.fillStyle = '#fb923c';
+  map.fill();
+  map.lineWidth = 2;
+  map.strokeStyle = '#fff7ed';
+  map.stroke();
 
   const lapNodes = onlineCircuitLapNodes || 1;
   const markers = [{ id: onlineRoom.driverId || 'you', name: 'YOU', progress: lastClosestNode, color: '#ff8b45' }];
@@ -8368,14 +8468,23 @@ function drawOnlineMinimap(now = Date.now()) {
     const nodeIndex = Math.floor(marker.progress) % lapNodes;
     const node = roadNodes[nodeIndex];
     if (!node) return;
-    const markerPoint = toMap({ x: node.x, y: node.y });
+    const markerPoint = toMap(rotateForRaceView({ x: node.x, y: node.y }));
     map.beginPath();
-    map.arc(markerPoint.x, markerPoint.y, marker.name === 'YOU' ? 7 : 6, 0, Math.PI * 2);
     map.fillStyle = marker.color;
-    map.fill();
     map.lineWidth = 2;
     map.strokeStyle = '#f8fafc';
-    map.stroke();
+    if (marker.name === 'YOU' && raceCameraRotationActive) {
+      map.moveTo(markerPoint.x, markerPoint.y - 8);
+      map.lineTo(markerPoint.x + 6, markerPoint.y + 6);
+      map.lineTo(markerPoint.x - 6, markerPoint.y + 6);
+      map.closePath();
+      map.fill();
+      map.stroke();
+    } else {
+      map.arc(markerPoint.x, markerPoint.y, marker.name === 'YOU' ? 7 : 6, 0, Math.PI * 2);
+      map.fill();
+      map.stroke();
+    }
   });
 }
 
@@ -8446,14 +8555,21 @@ function drawOnlineRemoteDrivers() {
 function buildOnlineCircuitRoad() {
   // Each room map gets its own repeatable racing line and landscape.
   const track = ONLINE_TRACKS[onlineTrackId] || ONLINE_TRACKS.sunset;
-  const controls = track.controls;
+  const originalControls = track.controls.slice(0, -1);
+  const startIndex = Math.max(0, Math.min(originalControls.length - 1, track.startIndex || 0));
+  const controls = [
+    ...originalControls.slice(startIndex),
+    ...originalControls.slice(0, startIndex)
+  ];
+  controls.push(controls[0]);
   const dense = [];
   const steps = 18;
+  const uniqueCount = controls.length - 1;
   for (let i = 0; i < controls.length - 1; i++) {
-    const p0 = controls[Math.max(0, i - 1)];
+    const p0 = controls[(i - 1 + uniqueCount) % uniqueCount];
     const p1 = controls[i];
     const p2 = controls[i + 1];
-    const p3 = controls[Math.min(controls.length - 1, i + 2)];
+    const p3 = controls[(i + 2) % uniqueCount];
     for (let step = 0; step < steps; step++) {
       const t = step / steps;
       const t2 = t * t;
@@ -8610,6 +8726,11 @@ function finishOnlineCircuitRace(winner) {
   const resultCopy = document.getElementById('online-result-copy');
   const resultTime = document.getElementById('online-result-time');
   const opponent = document.getElementById('online-result-opponent');
+  const roomResults = document.getElementById('online-room-results');
+  if (roomResults) {
+    roomResults.hidden = true;
+    roomResults.replaceChildren();
+  }
   if (roomResult) {
     onlineRoom.raceActive = false;
     if (onlineRoom.isHost && onlineRoom.channel) {
@@ -8632,6 +8753,122 @@ function finishOnlineCircuitRace(winner) {
     opponent.textContent = `BOT: ${onlineBot.difficulty.toUpperCase()}`;
     document.getElementById('online-race-again').textContent = '↻  RACE AGAIN';
   }
+  syncRainAmbience();
+  stopThunderSound();
+  showMenuPage('online-results-page');
+  overlay.classList.remove('hide');
+}
+
+function receiveOnlineRoomFinish(result) {
+  if (!result || typeof result.driverId !== 'string' || !Number.isFinite(result.timeMs)) return;
+  const participant = onlineRoomRaceParticipants.find((player) => player.driverId === result.driverId);
+  if (!participant || onlineRoomRaceResults.has(result.driverId)) return;
+  onlineRoomRaceResults.set(result.driverId, {
+    driverId: result.driverId,
+    name: participant.name || String(result.name || 'DRIVER').slice(0, 16),
+    timeMs: Math.max(0, result.timeMs),
+    dnf: false
+  });
+  const peer = onlineRoom.peers.get(result.driverId);
+  if (peer) {
+    peer.progress = onlineCircuitLapNodes * ONLINE_RACE_LAPS;
+    peer.receivedAt = performance.now();
+  }
+  maybeCompleteOnlineRoomRace();
+}
+
+function finishOnlineRoomDriver() {
+  if (!gameStarted || gameMode !== 'online' || !onlineRoom.connected || !onlineRoom.raceActive || onlineRoomDriverFinished) return;
+  onlineRoomDriverFinished = true;
+  const result = {
+    driverId: onlineRoom.driverId,
+    name: playerName.slice(0, 16),
+    timeMs: Math.max(0, Date.now() - startTime - totalPausedMs)
+  };
+  gameStarted = false;
+  gamePaused = false;
+  clearDrivingKeys();
+  updateRaceStatus('FINISHED • WAITING FOR DRIVERS', true);
+  onlineRoom.channel?.track({
+    driverId: onlineRoom.driverId,
+    name: playerName.slice(0, 16),
+    role: onlineRoom.isHost ? 'host' : 'driver',
+    raceActive: true,
+    mapId: onlineTrackId,
+    finished: true,
+    finishMs: result.timeMs
+  }).catch((error) => console.error('Could not sync finish status:', error));
+  onlineRoom.channel?.send({ type: 'broadcast', event: 'race-finish', payload: result }).catch((error) => {
+    console.error('Could not share race finish:', error);
+  });
+  receiveOnlineRoomFinish(result);
+  syncRainAmbience();
+  stopThunderSound();
+}
+
+function maybeCompleteOnlineRoomRace() {
+  if (!onlineRoomRaceParticipants.length || onlineRoomRaceResults.size < onlineRoomRaceParticipants.length) return;
+  const results = onlineRoomRaceParticipants.map((player) => onlineRoomRaceResults.get(player.driverId)).filter(Boolean)
+    .sort((a, b) => (a.dnf ? 1 : 0) - (b.dnf ? 1 : 0) || a.timeMs - b.timeMs);
+  if (results.length !== onlineRoomRaceParticipants.length) return;
+
+  const localPlace = results.findIndex((result) => result.driverId === onlineRoom.driverId) + 1;
+  const localResult = results.find((result) => result.driverId === onlineRoom.driverId);
+  const winner = results[0];
+  const resultTitle = document.getElementById('online-result-title');
+  const resultCopy = document.getElementById('online-result-copy');
+  const resultTime = document.getElementById('online-result-time');
+  const opponent = document.getElementById('online-result-opponent');
+  const resultsPanel = document.getElementById('online-room-results');
+  const resultCard = resultTime?.closest('.online-result-card');
+  if (resultTitle) resultTitle.textContent = localResult?.dnf
+    ? 'DID NOT FINISH'
+    : localPlace === 1 ? 'YOU WIN' : `P${localPlace || '—'} FINISH`;
+  if (resultCopy) resultCopy.textContent = 'All drivers have finished. Final race results:';
+  if (resultTime) resultTime.textContent = winner.dnf ? '--:--.--' : formatRaceTime(winner.timeMs);
+  if (opponent) opponent.textContent = `1ST PLACE • ${winner.name}`;
+  if (resultCard) resultCard.querySelector('span').textContent = 'FASTEST TIME';
+  if (resultsPanel) {
+    resultsPanel.replaceChildren();
+    resultsPanel.hidden = false;
+    const header = document.createElement('div');
+    header.className = 'online-room-results-head';
+    header.innerHTML = '<span>POS.</span><span>DRIVER</span><span style="text-align:right">TIME</span>';
+    resultsPanel.append(header);
+    results.forEach((result, index) => {
+      const row = document.createElement('div');
+      row.className = `online-room-result-row${index === 0 && !result.dnf ? ' is-winner' : ''}`;
+      const place = document.createElement('span');
+      place.className = 'place';
+      place.textContent = result.dnf ? '—' : `${index + 1}`;
+      const driver = document.createElement('span');
+      driver.className = 'driver-name';
+      driver.textContent = result.name + (result.driverId === onlineRoom.driverId ? ' (YOU)' : '');
+      const time = document.createElement('span');
+      time.className = 'driver-time';
+      time.textContent = result.dnf ? 'DID NOT FINISH' : formatRaceTime(result.timeMs);
+      row.append(place, driver, time);
+      resultsPanel.append(row);
+    });
+  }
+
+  gameStarted = false;
+  gamePaused = false;
+  onlineRoom.raceActive = false;
+  clearDrivingKeys();
+  if (onlineRoom.channel) {
+    onlineRoom.channel.track({
+      driverId: onlineRoom.driverId,
+      name: playerName.slice(0, 16),
+      role: onlineRoom.isHost ? 'host' : 'driver',
+      raceActive: false,
+      mapId: onlineTrackId
+    }).catch((error) => console.error('Could not close room race status:', error));
+  }
+  document.getElementById('online-race-again').textContent = '↻  BACK TO ROOM';
+  setOnlineRoomStatus('Race complete. The room stays open for another race.', 'good');
+  updateOnlineRoomUI();
+  updateRaceStatus('', false);
   syncRainAmbience();
   stopThunderSound();
   showMenuPage('online-results-page');
@@ -8702,9 +8939,37 @@ function drawOnlineCircuitStartLine() {
   ctx.save();
   ctx.translate(node.x, node.y);
   ctx.rotate(angle);
-  for (let tile = 0; tile < 10; tile++) {
-    ctx.fillStyle = tile % 2 ? '#f8fafc' : '#111827';
-    ctx.fillRect(-10, -ROAD_HALF_WIDTH + tile * 30, 20, 30);
+  const gateStyle = landscapeMode === 'desert'
+    ? { dark: '#2b1b15', light: '#f5e7c2', trim: '#f59e0b', post: '#9a3412' }
+    : landscapeMode === 'snow'
+      ? { dark: '#1e293b', light: '#f8fafc', trim: '#7dd3fc', post: '#64748b' }
+      : { dark: '#21151b', light: '#fff7ed', trim: '#fb923c', post: '#9a3412' };
+  const columns = 12;
+  const tileWidth = (ROAD_HALF_WIDTH * 2) / columns;
+  ctx.fillStyle = gateStyle.dark;
+  ctx.fillRect(-16, -ROAD_HALF_WIDTH - 2, 32, ROAD_HALF_WIDTH * 2 + 4);
+  for (let row = 0; row < 2; row++) {
+    for (let column = 0; column < columns; column++) {
+      ctx.fillStyle = (row + column) % 2 ? gateStyle.light : gateStyle.dark;
+      ctx.fillRect(-14 + row * 14, -ROAD_HALF_WIDTH + column * tileWidth, 14, tileWidth);
+    }
+  }
+  ctx.strokeStyle = gateStyle.trim;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(-16, -ROAD_HALF_WIDTH - 1, 32, ROAD_HALF_WIDTH * 2 + 2);
+
+  // Matching side pylons frame the start/finish stripe without covering the road.
+  for (const side of [-1, 1]) {
+    const markerY = side * (ROAD_HALF_WIDTH + 12);
+    ctx.fillStyle = 'rgba(12,10,12,.48)';
+    ctx.beginPath();
+    ctx.ellipse(0, markerY + 3, 14, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = gateStyle.post;
+    ctx.fillRect(-11, markerY - 10, 22, 20);
+    ctx.strokeStyle = gateStyle.trim;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-11, markerY - 10, 22, 20);
   }
   ctx.restore();
 }
@@ -9687,6 +9952,9 @@ function restartCar(notifyServer = true) {
   car.angle = startNode && nextStartNode
     ? Math.atan2(nextStartNode.y - startNode.y, nextStartNode.x - startNode.x)
     : -Math.PI / 2;
+  raceCameraAngle = car.angle;
+  raceCameraLastCarAngle = car.angle;
+  raceCameraStraightMs = 0;
 
   totalDistanceKm = 0;
 
@@ -10146,13 +10414,7 @@ function loop(frameTime) {
     if (onlineRoom.connected && onlineRoom.raceActive) broadcastOnlineDriverState();
     if ((onlineBot.enabled || (onlineRoom.connected && onlineRoom.raceActive)) && lastClosestNode >= onlineCircuitLapNodes * ONLINE_RACE_LAPS) {
       if (onlineRoom.connected && onlineRoom.raceActive) {
-        const result = {
-          driverId: onlineRoom.driverId,
-          name: playerName.slice(0, 16),
-          timeMs: Math.max(0, Date.now() - startTime - totalPausedMs)
-        };
-        onlineRoom.channel?.send({ type: 'broadcast', event: 'race-finish', payload: result }).catch(() => {});
-        finishOnlineCircuitRace(result);
+        finishOnlineRoomDriver();
       } else {
         finishOnlineCircuitRace('player');
       }
@@ -10523,9 +10785,40 @@ function loop(frameTime) {
   const cameraLookAhead = mobileDrivingMode
     ? h * (garagePreviewMode ? 0.06 : 0.18)
     : 0;
+  const raceCameraActive = isOnlineCircuitRace() && !garagePreviewMode;
+  const raceCameraRotationActive = raceCameraActive && raceCameraRotationEnabled;
+  if (raceCameraRotationActive) {
+    const headingDelta = Math.atan2(
+      Math.sin(car.angle - raceCameraLastCarAngle),
+      Math.cos(car.angle - raceCameraLastCarAngle)
+    );
+    raceCameraLastCarAngle = car.angle;
+    const drivingStraight = car.speed > 0.5 && Math.abs(car.steer) < 0.08 && Math.abs(headingDelta) < 0.0025;
+    raceCameraStraightMs = drivingStraight ? Math.min(1200, raceCameraStraightMs + elapsedFrameMs) : 0;
 
-  camX += (car.x - camX) * 0.08;
-  camY += (car.y + cameraLookAhead - camY) * 0.08;
+    const cameraHeadingDelta = Math.atan2(
+      Math.sin(car.angle - raceCameraAngle),
+      Math.cos(car.angle - raceCameraAngle)
+    );
+    const cameraDeadZone = 25 * Math.PI / 180;
+    if (Math.abs(cameraHeadingDelta) > cameraDeadZone) {
+      const excessTurn = Math.abs(cameraHeadingDelta) - cameraDeadZone;
+      raceCameraAngle += Math.sign(cameraHeadingDelta) * excessTurn * (1 - Math.pow(0.975, frameScale));
+    } else if (raceCameraStraightMs >= 220) {
+      raceCameraAngle += cameraHeadingDelta * (1 - Math.pow(0.985, frameScale));
+    }
+
+  } else {
+    raceCameraStraightMs = 0;
+  }
+
+  if (raceCameraActive) {
+    camX = car.x;
+    camY = car.y;
+  } else {
+    camX += (car.x - camX) * 0.08;
+    camY += (car.y + cameraLookAhead - camY) * 0.08;
+  }
 
   // Render Sky & Background for the selected landscape
   const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
@@ -10621,9 +10914,11 @@ function loop(frameTime) {
   }
 
   ctx.save();
-  if (mobileDrivingMode) {
-    ctx.translate(w / 2, h * 0.75);
-    ctx.scale(cameraZoom, cameraZoom);
+  if (mobileDrivingMode || raceCameraActive) {
+    const mobileRaceAnchor = raceCameraActive ? h / 2 : h * 0.75;
+    ctx.translate(w / 2, mobileDrivingMode ? mobileRaceAnchor : h / 2);
+    if (raceCameraRotationActive) ctx.rotate(-raceCameraAngle - Math.PI / 2);
+    if (mobileDrivingMode) ctx.scale(cameraZoom, cameraZoom);
     ctx.translate(-camX, -camY);
   } else {
     ctx.translate(w / 2 - camX, (garagePreviewMode ? h * 0.68 : h / 2) - camY);
