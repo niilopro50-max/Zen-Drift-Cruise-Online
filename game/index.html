@@ -4600,6 +4600,9 @@ body {
 .online-minimap-legend { display:flex; flex-wrap:wrap; gap:4px 8px; margin:6px 2px 1px; }
 .online-minimap-legend span { display:inline-flex; align-items:center; gap:4px; max-width:76px; overflow:hidden; color:#e7e5e4; font:800 7px/1 system-ui,sans-serif; letter-spacing:.35px; text-overflow:ellipsis; white-space:nowrap; }
 .online-minimap-legend i { width:6px; height:6px; flex:none; border-radius:50%; box-shadow:0 0 6px currentColor; }
+.online-driver-hover-tip { position:fixed; z-index:240; display:flex; align-items:center; gap:8px; max-width:min(230px,calc(100vw - 24px)); padding:8px 11px; border:1px solid rgba(255,255,255,.28); border-radius:9px; background:rgba(7,12,18,.96); box-shadow:0 8px 26px rgba(0,0,0,.42),0 0 18px color-mix(in srgb,var(--driver-color,#ff8b45) 22%,transparent); color:#f8fafc; font:850 11px/1 system-ui,sans-serif; letter-spacing:.08em; pointer-events:none; transform:translate(12px,-50%); white-space:nowrap; }
+.online-driver-hover-tip[hidden] { display:none !important; }
+.online-driver-hover-tip i { width:9px; height:9px; flex:none; border-radius:50%; background:var(--driver-color,#ff8b45); box-shadow:0 0 9px var(--driver-color,#ff8b45); }
 .online-room-panel { margin:0 0 17px; padding:15px; border:1px solid rgba(255,154,91,.31); border-radius:14px; background:linear-gradient(145deg,rgba(43,27,22,.65),rgba(8,12,18,.84)); box-shadow:inset 0 1px rgba(255,255,255,.05); }
 .online-room-title { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:5px 12px; margin-bottom:11px; }
 .online-room-title strong { color:#fff2e8; font-size:10px; font-weight:950; letter-spacing:1.6px; }
@@ -4654,6 +4657,7 @@ body {
   <canvas id="online-minimap" width="280" height="174" aria-label="Live positions of all drivers on the circuit"></canvas>
   <div class="online-minimap-legend" id="online-minimap-legend"></div>
 </section>
+<div class="online-driver-hover-tip" id="online-driver-hover-tip" role="status" aria-live="polite" hidden><i aria-hidden="true"></i><span></span></div>
 <div id="hud">
   <div class="hud-top">
     <div class="hud-brand">
@@ -7817,6 +7821,7 @@ const ONLINE_BOT_PACES = {
 };
 
 const ONLINE_ROOM_MAX_PLAYERS = 4;
+const ONLINE_PEER_STATE_TTL = 4000;
 const ONLINE_ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const onlineRoom = {
   channel: null,
@@ -8296,7 +8301,7 @@ function getOnlineRoomPositionLabel() {
   if (!onlineRoom.connected || !onlineRoom.raceActive) return `P1/${Math.max(1, onlineRoom.players.length)}`;
   const now = performance.now();
   const opponents = [...onlineRoom.peers.values()].filter((peer) =>
-    now - peer.receivedAt < 2500 || onlineRoomRaceResults.has(peer.driverId)
+    now - peer.receivedAt < ONLINE_PEER_STATE_TTL || onlineRoomRaceResults.has(peer.driverId)
   );
   const localProgress = Math.max(0, lastClosestNode);
   const ahead = opponents.filter((peer) => peer.progress > localProgress).length;
@@ -8343,6 +8348,68 @@ function isOnlineCircuitRace() {
     onlineBot.enabled || onlineRoom.raceActive || onlineRoom.raceStarting
   );
 }
+
+const onlineDriverHoverTip = document.getElementById('online-driver-hover-tip');
+const onlineDriverHoverTipName = onlineDriverHoverTip?.querySelector('span');
+
+function hideOnlineDriverHoverTip() {
+  if (onlineDriverHoverTip) onlineDriverHoverTip.hidden = true;
+}
+
+function showOnlineDriverAtPointer(event) {
+  if (!onlineDriverHoverTip || !onlineDriverHoverTipName || event.pointerType !== 'mouse' ||
+      !onlineRoom.connected || !onlineRoom.raceActive || gamePaused || !gameStarted) {
+    hideOnlineDriverHoverTip();
+    return;
+  }
+
+  const bounds = canvas.getBoundingClientRect();
+  const pointerX = event.clientX - bounds.left;
+  const pointerY = event.clientY - bounds.top;
+  const raceCameraActive = isOnlineCircuitRace() && !garagePreviewMode;
+  const cameraRotates = raceCameraActive && raceCameraRotationEnabled;
+  const rotation = cameraRotates ? -raceCameraAngle - Math.PI / 2 : 0;
+  const zoom = mobileDrivingMode ? 0.80 : 1;
+  const anchorX = w / 2;
+  const anchorY = (mobileDrivingMode || raceCameraActive) ? (raceCameraActive ? h / 2 : h * 0.75) : h / 2;
+  const cos = Math.cos(rotation);
+  const sin = Math.sin(rotation);
+  const now = performance.now();
+  let closest = null;
+  let closestDistance = 36;
+
+  for (const peer of onlineRoom.peers.values()) {
+    if (now - peer.receivedAt > 4000) continue;
+    const interpolation = Math.max(0, Math.min(1, (now - peer.receivedAt) / 100));
+    const worldX = peer.previousX + (peer.x - peer.previousX) * interpolation;
+    const worldY = peer.previousY + (peer.y - peer.previousY) * interpolation;
+    const dx = (worldX - camX) * zoom;
+    const dy = (worldY - camY) * zoom;
+    const screenX = anchorX + dx * cos - dy * sin;
+    const screenY = anchorY + dx * sin + dy * cos;
+    const distance = Math.hypot(pointerX - screenX, pointerY - screenY);
+    if (distance < closestDistance) {
+      closest = peer;
+      closestDistance = distance;
+    }
+  }
+
+  if (!closest) {
+    hideOnlineDriverHoverTip();
+    return;
+  }
+
+  onlineDriverHoverTipName.textContent = closest.name.toUpperCase();
+  onlineDriverHoverTip.style.setProperty('--driver-color', getOnlineDriverColor(closest.driverId));
+  onlineDriverHoverTip.hidden = false;
+  const placeToLeft = event.clientX + onlineDriverHoverTip.offsetWidth + 20 > window.innerWidth;
+  onlineDriverHoverTip.style.transform = placeToLeft ? 'translate(calc(-100% - 12px),-50%)' : 'translate(12px,-50%)';
+  onlineDriverHoverTip.style.left = `${Math.max(8, Math.min(window.innerWidth - 8, event.clientX))}px`;
+  onlineDriverHoverTip.style.top = `${Math.max(28, Math.min(window.innerHeight - 20, event.clientY))}px`;
+}
+
+canvas.addEventListener('pointermove', showOnlineDriverAtPointer);
+canvas.addEventListener('pointerleave', hideOnlineDriverHoverTip);
 
 function drawOnlineMinimap(now = Date.now()) {
   const panel = document.getElementById('online-minimap-panel');
@@ -8447,7 +8514,7 @@ function drawOnlineMinimap(now = Date.now()) {
   const markers = [{ id: onlineRoom.driverId || 'you', name: 'YOU', progress: lastClosestNode, color: '#ff8b45' }];
   if (onlineBot.enabled) markers.push({ id: 'local-bot', name: `BOT ${onlineBot.difficulty.toUpperCase()}`, progress: onlineBot.node, color: '#38bdf8' });
   for (const peer of onlineRoom.peers.values()) {
-    if (now - peer.receivedAt > 2500) continue;
+    if (now - peer.receivedAt > ONLINE_PEER_STATE_TTL) continue;
     markers.push({ id: peer.driverId, name: peer.name, progress: peer.progress, color: getOnlineDriverColor(peer.driverId) });
   }
   const legend = document.getElementById('online-minimap-legend');
@@ -8499,7 +8566,7 @@ function drawOnlineRemoteDrivers() {
   if (!onlineRoom.connected || !onlineRoom.raceActive || gamePaused) return;
   const now = performance.now();
   for (const peer of onlineRoom.peers.values()) {
-    if (now - peer.receivedAt > 2500) continue;
+    if (now - peer.receivedAt > ONLINE_PEER_STATE_TTL) continue;
     const t = Math.max(0, Math.min(1, (now - peer.receivedAt) / 100));
     let angleDelta = peer.angle - peer.previousAngle;
     while (angleDelta > Math.PI) angleDelta -= Math.PI * 2;
