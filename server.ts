@@ -99,6 +99,59 @@ async function callAnalyticsRpc(name: "track_website_analytics" | "get_website_a
   return text ? JSON.parse(text) : null;
 }
 
+async function getAnalyticsVisitorTimeline(days = 365) {
+  const baseUrl = process.env.SUPABASE_URL?.replace(/\/$/, "");
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!baseUrl || !serviceKey) throw new Error("Website analytics storage is not configured.");
+
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const start = new Date(today);
+  start.setUTCDate(start.getUTCDate() - (days - 1));
+  const params = new URLSearchParams({
+    select: "first_seen",
+    first_seen: `gte.${start.toISOString()}`,
+    order: "first_seen.desc",
+    limit: "1000",
+  });
+  const counts = new Map<string, number>();
+  const pageSize = 1000;
+  const maxRows = 10000;
+
+  for (let offset = 0; offset < maxRows; offset += pageSize) {
+    const response = await fetch(`${baseUrl}/rest/v1/website_analytics_sessions?${params}`, {
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        Range: `${offset}-${offset + pageSize - 1}`,
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) {
+      console.error(`Website analytics timeline failed with status ${response.status}.`);
+      throw new Error("Could not load website visitor history.");
+    }
+    const payload = await response.json() as unknown;
+    if (!Array.isArray(payload)) throw new Error("Website visitor history returned an invalid response.");
+    const rows = payload as Array<{ first_seen?: string }>;
+    for (const row of rows) {
+      if (!row.first_seen) continue;
+      const date = new Date(row.first_seen);
+      if (!Number.isFinite(date.getTime())) continue;
+      const key = date.toISOString().slice(0, 10);
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    if (rows.length < pageSize) break;
+  }
+
+  return Array.from({ length: days }, (_, index) => {
+    const date = new Date(start);
+    date.setUTCDate(date.getUTCDate() + index);
+    const key = date.toISOString().slice(0, 10);
+    return { date: key, visitors: counts.get(key) || 0 };
+  });
+}
+
 function getGameHtml() {
   const cloudConfig = process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY
     ? { url: process.env.SUPABASE_URL.replace(/\/$/, ""), anonKey: process.env.SUPABASE_ANON_KEY }
@@ -358,9 +411,12 @@ export function startHttpServer(): Promise<{ server: http.Server; port: number }
           res.end(JSON.stringify({ error: "Analytics database is not configured yet." }));
           return;
         }
-        void callAnalyticsRpc("get_website_analytics").then((stats) => {
+        void Promise.all([
+          callAnalyticsRpc("get_website_analytics"),
+          getAnalyticsVisitorTimeline(),
+        ]).then(([stats, visitorTimeline]) => {
           res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-          res.end(JSON.stringify(stats));
+          res.end(JSON.stringify({ ...(stats as Record<string, unknown>), visitor_timeline: visitorTimeline }));
         }).catch(() => {
           res.writeHead(503, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
           res.end(JSON.stringify({ error: "Could not load website statistics." }));

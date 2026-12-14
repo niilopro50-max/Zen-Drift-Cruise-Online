@@ -31,9 +31,15 @@
     .zd-chart-layout{display:grid;grid-template-columns:minmax(130px,190px) 1fr;align-items:center;gap:18px;min-height:180px}
     .zd-donut{width:min(100%,180px);margin:auto;overflow:visible;transform:rotate(-90deg)}.zd-donut-track{fill:none;stroke:#ffffff0d;stroke-width:16}.zd-donut-slice{fill:none;stroke-width:16;stroke-linecap:butt;transition:stroke-dasharray .6s ease,stroke-dashoffset .6s ease}.zd-donut-total{fill:#fff;font:800 15px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-anchor:middle}.zd-donut-caption{fill:#a9a39a;font:700 5px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:1px;text-anchor:middle}
     .zd-chart-legend{display:grid;gap:11px;margin:0;padding:0;list-style:none}.zd-chart-legend li{display:grid;grid-template-columns:9px 1fr auto;align-items:center;gap:9px;min-width:0;color:#d9d4cc;font-size:12px}.zd-chart-legend li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.zd-chart-legend b{color:#fff;font-variant-numeric:tabular-nums}.zd-legend-dot{width:8px;height:8px;border-radius:50%;box-shadow:0 0 10px currentColor}.zd-chart-empty{grid-column:1/-1;display:grid;place-items:center;min-height:125px;color:#aaa39a;text-align:center;font-size:12px}
+    .zd-timeline-panel{position:relative;isolation:isolate;overflow:hidden;margin:4px 0 30px;padding:clamp(18px,3vw,30px);border:1px solid rgba(114,205,216,.2);background:radial-gradient(ellipse at 82% 0%,rgba(83,198,207,.12),transparent 34%),radial-gradient(ellipse at 0% 100%,rgba(255,118,43,.12),transparent 42%),linear-gradient(135deg,#14191c,#101315 68%,#13191b);box-shadow:inset 0 1px rgba(255,255,255,.045),0 18px 48px #0005}
+    .zd-timeline-panel:after{position:absolute;z-index:-1;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff04 50%,transparent 70%);content:"";pointer-events:none}
+    .zd-timeline-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:22px}.zd-timeline-title{display:flex;align-items:center;gap:10px;margin-bottom:8px}.zd-timeline-title h3{margin:0;font-size:clamp(17px,2.4vw,23px);font-weight:900;letter-spacing:-.04em}.zd-timeline-signal{width:9px;height:9px;border-radius:50%;background:#82e2d4;box-shadow:0 0 0 5px #82e2d41b,0 0 16px #82e2d4}.zd-timeline-overline{margin:0 0 8px!important;color:#82e2d4!important;font-size:9px!important;font-weight:900;letter-spacing:.2em;text-transform:uppercase}.zd-timeline-copy{max-width:560px;color:#9daaa9!important;font-size:11px!important;line-height:1.55!important}
+    .zd-timeline-summary{flex:0 0 auto;min-width:152px;padding:12px 15px;border:1px solid #ffffff17;background:linear-gradient(145deg,#ffffff0b,#ffffff03);text-align:right}.zd-timeline-summary strong{display:block;color:#f5f0e8;font-size:25px;letter-spacing:-.05em;font-variant-numeric:tabular-nums}.zd-timeline-summary span,.zd-timeline-summary em{display:block;color:#a6afa9;font-size:9px;font-style:normal;letter-spacing:.08em;text-transform:uppercase}.zd-timeline-summary em{margin-top:7px;color:#82e2d4;font-weight:850}
+    .zd-timeline-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}.zd-timeline-controls>span{color:#77827f;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.zd-timeline-ranges{display:flex;gap:5px;padding:4px;border:1px solid #ffffff14;background:#090d0f}.zd-timeline-ranges button{min-width:48px;min-height:30px;padding:0 9px;border:1px solid transparent;background:transparent;color:#929b97;font-family:inherit;font-size:9px;font-weight:800;letter-spacing:.04em;cursor:pointer;transition:color .2s,border-color .2s,background .2s}.zd-timeline-ranges button[aria-pressed="true"]{border-color:#82e2d43b;background:linear-gradient(135deg,#82e2d41c,#ff762b14);color:#eafffa}.zd-timeline-ranges button:hover,.zd-timeline-ranges button:focus-visible{color:#fff;outline:1px solid #82e2d45c}
+    .zd-timeline-chart{min-height:250px;border-top:1px solid #ffffff0b;border-bottom:1px solid #ffffff0b;background:linear-gradient(180deg,#0b111322,#0b111300)}.zd-timeline-svg{display:block;width:100%;height:auto;overflow:visible}.zd-timeline-grid{stroke:#dbe5e31a;stroke-width:1;stroke-dasharray:3 7}.zd-timeline-y-label,.zd-timeline-x-label{fill:#73807c;font:700 10px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.zd-timeline-y-label{text-anchor:end}.zd-timeline-x-label{text-anchor:middle}.zd-timeline-area{fill:url(#zd-timeline-fill)}.zd-timeline-glow{fill:none;stroke:#ff8c58;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.13;filter:blur(4px)}.zd-timeline-line{fill:none;stroke:url(#zd-timeline-line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 7px #ff8c5880)}.zd-timeline-point{fill:#0f1718;stroke:#aaf1dc;stroke-width:2.5;filter:drop-shadow(0 0 7px #82e2d4a0)}.zd-timeline-guide{stroke:#82e2d477;stroke-width:1;stroke-dasharray:3 5}.zd-timeline-empty{display:grid;place-items:center;min-height:250px;padding:20px;color:#9daaa9;text-align:center;font-size:12px}.zd-timeline-note{margin:10px 0 0!important;color:#6e7976!important;font-size:9px!important;line-height:1.5!important}
     .zd-admin-foot{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid #ffffff14}.zd-admin-foot p{flex:1 1 250px;font-size:11px!important}.zd-admin-foot .zd-admin-button{min-height:38px}.zd-admin-foot [data-logout]{border-color:#ffffff35;background:transparent;color:#f5f0e8}
-    @media(max-width:720px){.zd-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.zd-admin-columns{grid-template-columns:1fr}.zd-chart-layout{grid-template-columns:minmax(110px,150px) 1fr;min-height:145px}.zd-donut{max-width:145px}}
-    @media(max-width:420px){#zd-admin-layer{padding:0;place-items:stretch}.zd-admin-card{width:100%;max-height:100dvh;padding:24px 16px;border-right:0;border-left:0}.zd-admin-stats{gap:8px}.zd-stat{padding:14px 7px}.zd-stat-ring{width:clamp(100px,33vw,128px)}.zd-chart-layout{grid-template-columns:110px 1fr;gap:10px}.zd-chart-legend{gap:8px}.zd-chart-legend li{font-size:11px}.zd-admin-foot{align-items:stretch}.zd-admin-foot .zd-admin-button{flex:1}}
+    @media(max-width:720px){.zd-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.zd-admin-columns{grid-template-columns:1fr}.zd-chart-layout{grid-template-columns:minmax(110px,150px) 1fr;min-height:145px}.zd-donut{max-width:145px}.zd-timeline-top{flex-wrap:wrap}.zd-timeline-summary{min-width:0;flex:1;text-align:left}.zd-timeline-chart{min-height:205px}}
+    @media(max-width:420px){#zd-admin-layer{padding:0;place-items:stretch}.zd-admin-card{width:100%;max-height:100dvh;padding:24px 16px;border-right:0;border-left:0}.zd-admin-stats{gap:8px}.zd-stat{padding:14px 7px}.zd-stat-ring{width:clamp(100px,33vw,128px)}.zd-chart-layout{grid-template-columns:110px 1fr;gap:10px}.zd-chart-legend{gap:8px}.zd-chart-legend li{font-size:11px}.zd-admin-foot{align-items:stretch}.zd-admin-foot .zd-admin-button{flex:1}.zd-timeline-panel{padding:16px 12px}.zd-timeline-top{gap:12px;margin-bottom:14px}.zd-timeline-summary{padding:10px}.zd-timeline-controls{align-items:flex-start;flex-direction:column}.zd-timeline-ranges{width:100%}.zd-timeline-ranges button{flex:1}.zd-timeline-chart{min-height:170px}.zd-timeline-y-label,.zd-timeline-x-label{font-size:8px}}
   `;
   const style = document.createElement("style");
   style.textContent = STYLE;
@@ -53,6 +59,11 @@
   layer.id = "zd-admin-layer";
   layer.hidden = true;
   layer.innerHTML = `<section class="zd-admin-card" role="dialog" aria-modal="true" aria-labelledby="zd-admin-title"><button class="zd-admin-close" type="button" aria-label="Close">×</button><p class="zd-admin-eyebrow">Zen Drift Cruise · Private area</p><h2 id="zd-admin-title">Website insights</h2><p class="zd-admin-intro">Sign in to see anonymous activity from visitors who allowed statistics.</p><form class="zd-admin-form"><label for="zd-admin-password">Owner password</label><div class="zd-password-row"><input id="zd-admin-password" type="password" autocomplete="current-password" required maxlength="256"><button type="button" data-show-password>Show</button></div><button class="zd-admin-button" type="submit">Open dashboard</button><p class="zd-admin-error" role="status" aria-live="polite"></p></form><div class="zd-admin-dashboard" hidden><div class="zd-dashboard-heading"><h3>Overall + last 7 days</h3><span>Lifetime totals · never reset</span></div><div class="zd-admin-stats"><div class="zd-stat"><div class="zd-stat-ring" style="--ring-color:#ff762b"><strong data-stat="overall_sessions">—</strong></div><span class="zd-stat-label">Overall visitors</span><span class="zd-stat-hint">Since tracking began</span></div><div class="zd-stat"><div class="zd-stat-ring" style="--ring-color:#ffd166"><strong data-stat="overall_views">—</strong></div><span class="zd-stat-label">Overall page views</span><span class="zd-stat-hint">Since tracking began</span></div><div class="zd-stat"><div class="zd-stat-ring" style="--ring-color:#70d6a4"><strong data-stat="active_last_7d">—</strong></div><span class="zd-stat-label">Last 7 days</span><span class="zd-stat-hint">Active sessions</span></div><div class="zd-stat"><div class="zd-stat-ring" style="--ring-color:#66c7ed"><strong data-stat="overall_average">—</strong></div><span class="zd-stat-label">Overall average</span><span class="zd-stat-hint">Active per session</span></div><div class="zd-stat"><div class="zd-stat-ring" style="--ring-color:#bc9cff"><strong data-stat="overall_time">—</strong></div><span class="zd-stat-label">Overall time</span><span class="zd-stat-hint">Lifetime active time</span></div></div><div class="zd-dashboard-heading"><h3>Overall traffic charts</h3><span>Since tracking began</span></div><div class="zd-admin-columns"><section class="zd-admin-section"><h3>Pages viewed</h3><p class="zd-chart-subtitle">Share of all page views</p><div class="zd-chart-layout" data-chart="pages"></div></section><section class="zd-admin-section"><h3>Downloads</h3><p class="zd-chart-subtitle">Share of download link clicks</p><div class="zd-chart-layout" data-chart="downloads"></div></section></div><div class="zd-admin-foot"><p data-updated>Stats reflect visitors who opted in.</p><button class="zd-admin-button" type="button" data-refresh>Refresh</button><button class="zd-admin-button" type="button" data-logout>Sign out</button></div></div></section>`;
+  const timelinePanel = document.createElement("section");
+  timelinePanel.className = "zd-timeline-panel";
+  timelinePanel.innerHTML = `<div class="zd-timeline-top"><div><p class="zd-timeline-overline">ROAD ACTIVITY SIGNAL</p><div class="zd-timeline-title"><span class="zd-timeline-signal" aria-hidden="true"></span><h3>Visitor pulse</h3></div><p class="zd-timeline-copy">A rolling view of website visitors who opted into anonymous statistics. It estimates interest in the game; it is not a live count of players in the game.</p></div><div class="zd-timeline-summary"><strong data-timeline-visitors>—</strong><span>visitors in this view</span><em data-timeline-trend>Waiting for history</em></div></div><div class="zd-timeline-controls"><span>Visitor activity over time</span><div class="zd-timeline-ranges" role="group" aria-label="Timeline range"><button type="button" data-timeline-range="30" aria-pressed="true">30D</button><button type="button" data-timeline-range="90" aria-pressed="false">90D</button><button type="button" data-timeline-range="365" aria-pressed="false">12M</button><button type="button" data-timeline-range="all" aria-label="All available history, up to 12 months" aria-pressed="false">ALL</button></div></div><div class="zd-timeline-chart" data-chart="timeline"><div class="zd-timeline-empty">Loading visitor history…</div></div><p class="zd-timeline-note">Counts anonymous sessions that accepted statistics. Detailed session history is retained for up to 12 months; the lifetime totals above are kept separately and never reset. Visitors who decline tracking are not included.</p>`;
+  const trafficHeading = [...layer.querySelectorAll(".zd-dashboard-heading")].find((heading) => heading.textContent.includes("Overall traffic charts"));
+  trafficHeading?.before(timelinePanel);
   document.body.append(layer);
 
   const modal = layer.querySelector(".zd-admin-card");
@@ -203,6 +214,144 @@
     container.append(svg, legend);
   }
 
+  let visitorTimeline = [];
+  let timelineRangeDays = 30;
+  function renderVisitorTimeline(rangeDays = timelineRangeDays) {
+    timelineRangeDays = rangeDays;
+    const container = layer.querySelector('[data-chart="timeline"]');
+    if (!container) return;
+    container.replaceChildren();
+    const values = rangeDays === "all" ? visitorTimeline : visitorTimeline.slice(-Number(rangeDays));
+    const total = values.reduce((sum, point) => sum + point.visitors, 0);
+    const summary = layer.querySelector("[data-timeline-visitors]");
+    const trend = layer.querySelector("[data-timeline-trend]");
+    if (summary) summary.textContent = total.toLocaleString();
+    if (trend) {
+      const midpoint = Math.floor(values.length / 2);
+      const firstHalf = values.slice(0, midpoint).reduce((sum, point) => sum + point.visitors, 0);
+      const secondHalf = values.slice(midpoint).reduce((sum, point) => sum + point.visitors, 0);
+      const change = firstHalf ? Math.round((secondHalf - firstHalf) / firstHalf * 100) : secondHalf ? null : 0;
+      trend.textContent = change === null ? "New activity in this view" : `${change > 0 ? "↗ +" : change < 0 ? "↘ " : "→ "}${change}% vs first half`;
+      trend.style.color = change > 0 ? "#82e2d4" : change < 0 ? "#ffab80" : "#b3c2bd";
+    }
+    layer.querySelectorAll("[data-timeline-range]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.timelineRange === String(rangeDays)));
+    });
+    if (!values.length) {
+      const empty = document.createElement("div");
+      empty.className = "zd-timeline-empty";
+      empty.textContent = "No visitor history is available yet.";
+      container.append(empty);
+      return;
+    }
+
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "zd-timeline-svg");
+    svg.setAttribute("viewBox", "0 0 1000 310");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", rangeDays === "all" ? "Daily opt-in visitor activity across all available history, up to 12 months" : `Daily opt-in visitor activity for the last ${rangeDays} days`);
+    const make = (name, attrs = {}) => {
+      const element = document.createElementNS(ns, name);
+      Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, String(value)));
+      return element;
+    };
+    const defs = make("defs");
+    const fill = make("linearGradient", { id: "zd-timeline-fill", x1: "0", y1: "0", x2: "0", y2: "1" });
+    fill.append(make("stop", { offset: "0%", "stop-color": "#ff9864", "stop-opacity": ".25" }));
+    fill.append(make("stop", { offset: "55%", "stop-color": "#62d4c3", "stop-opacity": ".10" }));
+    fill.append(make("stop", { offset: "100%", "stop-color": "#62d4c3", "stop-opacity": "0" }));
+    const stroke = make("linearGradient", { id: "zd-timeline-line", x1: "0", y1: "0", x2: "1", y2: "0" });
+    stroke.append(make("stop", { offset: "0%", "stop-color": "#ff9864" }));
+    stroke.append(make("stop", { offset: "48%", "stop-color": "#ffba79" }));
+    stroke.append(make("stop", { offset: "100%", "stop-color": "#82e2d4" }));
+    defs.append(fill, stroke);
+    svg.append(defs);
+
+    const plot = { left: 64, right: 976, top: 28, bottom: 252 };
+    const peak = Math.max(0, ...values.map((point) => point.visitors));
+    const axisMax = Math.max(4, Math.ceil(peak * 1.15));
+    const points = values.map((point, index) => ({
+      ...point,
+      x: plot.left + (values.length < 2 ? .5 : index / (values.length - 1)) * (plot.right - plot.left),
+      y: plot.bottom - point.visitors / axisMax * (plot.bottom - plot.top),
+    }));
+    for (let tick = 0; tick <= 4; tick++) {
+      const y = plot.bottom - tick / 4 * (plot.bottom - plot.top);
+      svg.append(make("line", { x1: plot.left, x2: plot.right, y1: y, y2: y, class: "zd-timeline-grid" }));
+      const label = make("text", { x: plot.left - 12, y: y + 3, class: "zd-timeline-y-label" });
+      label.textContent = Math.round(axisMax * tick / 4).toLocaleString();
+      svg.append(label);
+    }
+
+    const curvePath = (list) => {
+      if (!list.length) return "";
+      let path = `M ${list[0].x} ${list[0].y}`;
+      for (let index = 0; index < list.length - 1; index++) {
+        const previous = list[Math.max(0, index - 1)];
+        const current = list[index];
+        const next = list[index + 1];
+        const after = list[Math.min(list.length - 1, index + 2)];
+        const c1x = current.x + (next.x - previous.x) / 6;
+        const c1y = current.y + (next.y - previous.y) / 6;
+        const c2x = next.x - (after.x - current.x) / 6;
+        const c2y = next.y - (after.y - current.y) / 6;
+        path += ` C ${c1x} ${c1y}, ${c2x} ${c2y}, ${next.x} ${next.y}`;
+      }
+      return path;
+    };
+    const line = curvePath(points);
+    const area = `${line} L ${points.at(-1).x} ${plot.bottom} L ${points[0].x} ${plot.bottom} Z`;
+    svg.append(make("path", { d: area, class: "zd-timeline-area" }));
+    svg.append(make("path", { d: line, class: "zd-timeline-glow" }));
+    svg.append(make("path", { d: line, class: "zd-timeline-line" }));
+
+    const xLabelIndexes = [...new Set([0, Math.round((values.length - 1) / 3), Math.round((values.length - 1) * 2 / 3), values.length - 1])];
+    xLabelIndexes.forEach((index) => {
+      const point = points[index];
+      const label = make("text", { x: point.x, y: 286, class: "zd-timeline-x-label" });
+      label.textContent = new Date(`${point.date}T00:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      svg.append(label);
+    });
+
+    const guide = make("line", { x1: 0, x2: 0, y1: plot.top, y2: plot.bottom, class: "zd-timeline-guide", visibility: "hidden" });
+    const marker = make("circle", { cx: 0, cy: 0, r: 5, class: "zd-timeline-point", visibility: "hidden" });
+    const tooltip = make("g", { visibility: "hidden", "pointer-events": "none" });
+    const tooltipBox = make("rect", { x: 0, y: 0, width: 150, height: 42, rx: 5, fill: "#151b1c", stroke: "#82e2d466" });
+    const tooltipDate = make("text", { x: 11, y: 16, fill: "#a7b3ae", "font-size": 9, "font-family": "Inter, sans-serif" });
+    const tooltipValue = make("text", { x: 11, y: 33, fill: "#fff8ed", "font-size": 12, "font-weight": 800, "font-family": "Inter, sans-serif" });
+    tooltip.append(tooltipBox, tooltipDate, tooltipValue);
+    svg.append(guide, marker, tooltip);
+    points.forEach((point) => {
+      const hit = make("circle", { cx: point.x, cy: point.y, r: 8, fill: "transparent", tabindex: 0, role: "button", "aria-label": `${point.date}: ${point.visitors} visitors` });
+      const showPoint = () => {
+        guide.setAttribute("x1", String(point.x)); guide.setAttribute("x2", String(point.x)); guide.setAttribute("visibility", "visible");
+        marker.setAttribute("cx", String(point.x)); marker.setAttribute("cy", String(point.y)); marker.setAttribute("visibility", "visible");
+        const boxX = Math.min(840, Math.max(66, point.x - 75));
+        const boxY = point.y < 76 ? point.y + 16 : point.y - 54;
+        tooltip.setAttribute("transform", `translate(${boxX} ${boxY})`);
+        tooltip.setAttribute("visibility", "visible");
+        tooltipDate.textContent = new Date(`${point.date}T00:00:00Z`).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+        tooltipValue.textContent = `${point.visitors.toLocaleString()} opt-in visitors`;
+      };
+      hit.addEventListener("pointerenter", showPoint);
+      hit.addEventListener("focus", showPoint);
+      hit.addEventListener("pointerleave", () => { if (!hit.matches(":focus")) { guide.setAttribute("visibility", "hidden"); marker.setAttribute("visibility", "hidden"); tooltip.setAttribute("visibility", "hidden"); } });
+      hit.addEventListener("blur", () => { guide.setAttribute("visibility", "hidden"); marker.setAttribute("visibility", "hidden"); tooltip.setAttribute("visibility", "hidden"); });
+      svg.append(hit);
+    });
+    if (!peak) {
+      const empty = make("text", { x: (plot.left + plot.right) / 2, y: (plot.top + plot.bottom) / 2, fill: "#81908b", "font-size": 13, "font-family": "Inter, sans-serif", "text-anchor": "middle" });
+      empty.textContent = "No opt-in visits in this period yet";
+      svg.append(empty);
+    }
+    container.append(svg);
+  }
+
+  layer.querySelectorAll("[data-timeline-range]").forEach((button) => {
+    button.addEventListener("click", () => renderVisitorTimeline(button.dataset.timelineRange === "all" ? "all" : Number(button.dataset.timelineRange)));
+  });
+
   layer.querySelector(".zd-admin-close").addEventListener("click", closeAdmin);
   layer.addEventListener("click", (event) => { if (event.target === layer) closeAdmin(); });
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !layer.hidden) closeAdmin(); });
@@ -219,6 +368,10 @@
       const response = await fetch("/api/analytics/stats", { cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not load the stats.");
+      visitorTimeline = Array.isArray(data.visitor_timeline)
+        ? data.visitor_timeline.filter((point) => point && /^\d{4}-\d{2}-\d{2}$/.test(point.date)).map((point) => ({ date: point.date, visitors: Math.max(0, Number(point.visitors) || 0) }))
+        : [];
+      renderVisitorTimeline(timelineRangeDays);
       const overall = data.overall || data;
       layer.querySelector('[data-stat="overall_sessions"]').textContent = Number(overall.unique_sessions || 0).toLocaleString();
       layer.querySelector('[data-stat="overall_views"]').textContent = Number(overall.page_views || 0).toLocaleString();
